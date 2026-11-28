@@ -2038,6 +2038,61 @@ check(not ppl.shown, "each one can be turned off")
 db.pulse.spells.evocation = True
 know(12051, 12472, on=False)
 
+# In combat, with Blink, Evocation and Ice Block known: the global cooldown shows all three cooling
+# down, and the game may not say a thing about it (no 61304, every time hidden)
+know(12051, 11958)
+S.combat = True
+G.COOLDOWNS[61304] = None
+SHARED = (1953, 12051, 11958)
+
+
+def all_cooling(active, only=SHARED):
+    for i in only:
+        G.COOLDOWNS[i] = lua.table(isActive=active, duration=G.SECRET, startTime=G.SECRET, isOnGCD=G.SECRET)
+
+
+for _ in range(4):
+    all_cooling(True)
+    G.Fire("SPELL_UPDATE_COOLDOWN")
+    for _ in range(7):
+        S.now = S.now + 0.2
+        poll()
+all_cooling(False)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+check(not ppl.shown, "in combat, four global cooldowns in a row, the game saying nothing of them: no pulse")
+# The global one never running, as the game says: still all three at once, so not theirs
+G.COOLDOWNS[61304] = lua.table(isActive=False, duration=0, startTime=0)
+for _ in range(4):
+    all_cooling(True)
+    G.Fire("SPELL_UPDATE_COOLDOWN")
+    for _ in range(7):
+        S.now = S.now + 0.2
+        poll()
+all_cooling(False)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+check(not ppl.shown, "the game says the global cooldown isn't running, and all three cool down together: no pulse")
+G.COOLDOWNS[61304] = None
+# Ice Block cast in the fight, unseen: once Blink and Evocation are ready it still cools down
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", G.SECRET)
+all_cooling(True)
+G.Fire("SPELL_UPDATE_COOLDOWN")
+S.now = S.now + 1.5
+all_cooling(False, (1953, 12051))
+poll()
+check(ns.PulseState().states.iceBlock.own, "Ice Block cooling down with the others ready: its own")
+for _ in range(10):
+    S.now = S.now + 1
+    poll()
+all_cooling(False, (11958,))
+poll()
+check(ppl.shown and pst.art.icon.tex == 11958, "Ice Block back: its pulse")
+S.now = S.now + 2
+pst.place.scripts.OnUpdate(pst.place, 0.1)
+S.combat = False
+for i in SHARED:
+    G.COOLDOWNS[i] = None
+know(12051, 11958, on=False)
+
 # ---------------------------------------------------------------- Counterspell ready
 kick = ns.KickFrame()
 S.target = lua.table(hostile=True)

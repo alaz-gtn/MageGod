@@ -97,6 +97,27 @@ local function Shooting(now)
 	return shooting or now < shotUntil
 end
 
+-- Blink, Evocation and Ice Block wait for the global cooldown, and a silence or a wand shot shows
+-- them all cooling down at once. One of them ready says none of that is running, so another one still
+-- cooling down is on its own cooldown. Read once per look, for all of them
+local SHARED = { blink = true, evocation = true, iceBlock = true }
+local coolingNow = {}
+
+-- Is it cooling down on its own? true: another one is ready. false: all of them are cooling down,
+-- the others not on their own cooldowns either. nil when it can't tell (only one of them known)
+local function Alone(key)
+	if not SHARED[key] then return nil end
+	local any = false
+	for other in pairs(SHARED) do
+		if other ~= key then
+			local c = coolingNow[other]
+			if c == false then return true end
+			if c == true and not (states[other].real or states[other].own) then any = true end
+		end
+	end
+	if any then return false end
+end
+
 -- Is that its own cooldown and not the global one? nil when the game won't say
 local function Own(info, spell)
 	local duration = info.duration
@@ -230,10 +251,15 @@ local function CheckOne(t)
 	s.blind = nil
 	-- Half a second more: the game may say the silence is over a moment before the spells
 	if cooling and not s.real and (Shooting(now) or Locked(s.spell)) then s.lockedAt = now end
+	local alone
+	if cooling and not s.real and not s.own then alone = Alone(t.key) end
 	if cooling and not s.real and s.lockedAt and now - s.lockedAt < 0.5 then
 		-- What it shows now may be the silence's: its wait starts again when that is over
 		s.own, s.since = false, now
+	elseif alone == false then
+		s.since = now -- all of them at once: the global cooldown, a silence or a shot. Its wait starts afresh
 	elseif cooling then
+		if alone then s.own, s.real = true, true end
 		local own = not s.own and Own(info, s.spell)
 		if own then s.own, s.real = true, true end
 		-- Only the global cooldown, as the game says: its time doesn't count. Spells cast one after
@@ -261,6 +287,11 @@ local function CheckOne(t)
 end
 
 local function Check()
+	for _, t in ipairs(TRACKED) do
+		local s, c = states[t.key], nil
+		if SHARED[t.key] and s.spell then c = Cooling(s.spell) end
+		coolingNow[t.key] = c
+	end
 	for _, t in ipairs(TRACKED) do CheckOne(t) end
 end
 

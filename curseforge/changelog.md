@@ -1,3 +1,7 @@
+# 1.5.5
+
+- **No more false Ice Block, Evocation and Blink pulses in a fight**: the global cooldown shows all three cooling down at once, and in a fight the game may hide it entirely, so a few spells cast one after another made them pulse as if back. Now, while all three cool down together, that time doesn't count; one of them still cooling down once the others are ready is on its own cooldown, and pulses when it's back.
+
 # 1.5.4
 
 - **No false pulses after shooting your wand**: every wand shot shows your spells cooling down for a moment, and in a fight the game hides whose it is, so when you stopped shooting Blink, Ice Block and Evocation pulsed as if back. Now the time spent shooting doesn't count. A spell cast in a fight that comes back while you're still shooting may not pulse.
