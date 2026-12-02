@@ -1,3 +1,7 @@
+# 1.6.1
+
+- **A softer ice on the shield bar**: the frost, the light on top, the gleam and the flashes were too bright and made the bar look white. Now they're about half as strong and tinted blue, so the bar keeps Ice Barrier's colour.
+
 # 1.6.0
 
 - **The shield bar looks like ice**: on Ice Barrier (and Frost Ward and the frost potion) the full part of the bar is a slab of ice, with crystal facets, thin cracks and frost on its edges, lighter at the top. A gleam crosses it every few seconds and its end glows. Each hit makes it flash, in its last five seconds it flickers as it melts, and when it breaks it bursts into frost. The other shields keep their own colour with the same light and movement, without the frost. You can turn it all off in the bar's options.
