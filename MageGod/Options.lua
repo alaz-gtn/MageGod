@@ -642,6 +642,7 @@ local function Build()
 	y = Check(page, y, L.OPT_BARRIER_TEXT, function() return barrier.text end, function(v) barrier.text = v BarrierChanged() end)
 	y = Check(page, y, L.OPT_BARRIER_TIME, function() return barrier.time end, function(v) barrier.time = v BarrierChanged() end)
 	y = Check(page, y, L.OPT_BARRIER_ICON, function() return barrier.icon end, function(v) barrier.icon = v BarrierChanged() end)
+	y = Check(page, y, L.OPT_BARRIER_ICE, function() return barrier.ice end, function(v) barrier.ice = v BarrierChanged() end)
 	-- A colour for each of your shields: Ice Barrier's is the bar's own
 	y = Swatch(page, y, format(L.OPT_SHIELD_COLOR, shieldNames[1]), barrier.color, BarrierChanged)
 	for i = 2, 4 do

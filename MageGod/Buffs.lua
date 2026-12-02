@@ -1072,9 +1072,24 @@ local function ShieldColor(shield)
 	return shield and shield.key ~= "barrier" and o.colors[shield.key] or o.color
 end
 
+local ICY = { barrier = true, frostWard = true, frost = true } -- the shields made of ice
+
 local function Paint()
 	local c = ShieldColor(current)
 	barrier.status:SetStatusBarColor(c.r, c.g, c.b)
+	-- Frost on Ice Barrier, Frost Ward and the frost potion, and on a shield the addon can't tell
+	-- (it's in Ice Barrier's colour); the light on all of them
+	local fancy = ns.db.barrier.ice and true or false
+	barrier.frost:SetShown(fancy and (not current or ICY[current.key]) or false)
+	barrier.sheen:SetShown(fancy)
+	barrier.front:SetShown(fancy)
+	barrier.front:SetVertexColor(min(c.r + 0.35, 1), min(c.g + 0.25, 1), min(c.b + 0.15, 1), 0.9)
+	barrier.shine:SetShown(fancy)
+	if fancy then
+		if not barrier.gleam:IsPlaying() then barrier.gleam:Play() end
+	else
+		barrier.gleam:Stop()
+	end
 end
 
 -- How long the shield has left, from your buffs when the game shows them
@@ -1149,6 +1164,11 @@ function ns.StyleBarrier()
 	barrier.tagEdge:SetPoint("TOPLEFT", -px, px)
 	barrier.tagEdge:SetPoint("BOTTOMRIGHT", px, -px)
 	barrier.tag:SetShown(o.icon)
+	-- The ice keeps its size whatever the fill: it's as wide as the bar and only the full part shows
+	barrier.frost:SetSize(o.width, o.height)
+	barrier.frost:SetTexCoord(0, o.width / (o.height * 8), 0, 1)
+	barrier.shine:SetSize(o.height * 2, o.height)
+	barrier.gleamMove:SetOffset(o.width + o.height * 2, 0)
 	Paint()
 	local size = max(floor(o.height * 0.9), 10)
 	ThinFont(barrier.text, size)
@@ -1196,6 +1216,16 @@ function ns.UpdateBarrier()
 		end
 	end
 	if not on then
+		-- Broken or worn off: a burst of ice where it was
+		if barrier:IsShown() and o.enabled and o.ice then
+			barrier.burst:ClearAllPoints()
+			barrier.burst:SetAllPoints(barrier)
+			barrier.burst:Show()
+			barrier.burstAnim:Stop()
+			barrier.burstAnim:Play()
+		end
+		barrier.melt:Stop()
+		barrier:SetAlpha(1)
 		barrier:Hide()
 		return
 	end
@@ -1204,6 +1234,13 @@ function ns.UpdateBarrier()
 	-- A potion's two minutes as 2:00, the rest in seconds
 	local left = ceil(barrierEnds - now)
 	barrier.time:SetText(o.time and (left >= 100 and Clock(left) or format("%d", left)) or "")
+	-- Its last seconds: it flickers as it melts
+	if o.ice and barrierEnds - now <= 5 then
+		if not barrier.melt:IsPlaying() then barrier.melt:Play() end
+	elseif barrier.melt:IsPlaying() then
+		barrier.melt:Stop()
+		barrier:SetAlpha(1)
+	end
 	barrier:Show()
 end
 
@@ -1229,6 +1266,100 @@ for _, text in ipairs({ barrier.text, barrier.time }) do
 	text:SetShadowOffset(1, -1)
 	text:SetShadowColor(0, 0, 0, 1)
 end
+-- The ice. Only on the full part of the bar: a frame that cuts what goes past the fill's end
+local MEDIA = "Interface\\AddOns\\MageGod\\media\\"
+local fill = barrier.status:GetStatusBarTexture()
+barrier.clip = CreateFrame("Frame", nil, barrier.status)
+barrier.clip:SetPoint("TOPLEFT")
+if fill then barrier.clip:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT") else barrier.clip:SetPoint("BOTTOMRIGHT") end
+barrier.clip:SetClipsChildren(true)
+-- Crystal facets, cracks and frost on its edges
+barrier.frost = barrier.clip:CreateTexture(nil, "ARTWORK", nil, 1)
+barrier.frost:SetPoint("TOPLEFT", barrier.status, "TOPLEFT")
+barrier.frost:SetTexture(MEDIA .. "ice_bar", "REPEAT", "CLAMP")
+barrier.frost:SetBlendMode("ADD")
+barrier.frost:SetVertexColor(0.85, 0.95, 1, 0.6)
+-- Lighter at the top, like a slab of ice with the light on it
+barrier.sheen = barrier.clip:CreateTexture(nil, "ARTWORK", nil, 2)
+barrier.sheen:SetAllPoints(barrier.clip)
+barrier.sheen:SetTexture("Interface\\Buttons\\WHITE8X8")
+barrier.sheen:SetBlendMode("ADD")
+if barrier.sheen.SetGradient and CreateColor then
+	barrier.sheen:SetGradient("VERTICAL", CreateColor(1, 1, 1, 0), CreateColor(1, 1, 1, 0.28))
+else
+	barrier.sheen:SetVertexColor(1, 1, 1, 0.12)
+end
+-- A gleam crossing it every few seconds
+barrier.shine = barrier.clip:CreateTexture(nil, "OVERLAY")
+barrier.shine:SetPoint("RIGHT", barrier.status, "LEFT")
+barrier.shine:SetTexture(MEDIA .. "ice_shine")
+barrier.shine:SetBlendMode("ADD")
+barrier.shine:SetVertexColor(0.9, 0.97, 1, 0.7)
+barrier.gleam = barrier.shine:CreateAnimationGroup()
+barrier.gleam:SetLooping("REPEAT")
+barrier.gleamMove = barrier.gleam:CreateAnimation("Translation")
+barrier.gleamMove:SetDuration(1.1)
+barrier.gleamMove:SetStartDelay(2.6)
+barrier.gleamMove:SetSmoothing("IN_OUT")
+-- Its bright front, where the ice ends
+barrier.front = barrier.status:CreateTexture(nil, "OVERLAY")
+barrier.front:SetTexture("Interface\\Buttons\\WHITE8X8")
+barrier.front:SetBlendMode("ADD")
+barrier.front:SetWidth(2)
+if fill then
+	barrier.front:SetPoint("TOPRIGHT", fill, "TOPRIGHT")
+	barrier.front:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT")
+end
+-- A hit on it: a quick white flash
+local hitFlash = barrier.clip:CreateTexture(nil, "OVERLAY", nil, 1)
+hitFlash:SetAllPoints(barrier.clip)
+hitFlash:SetTexture("Interface\\Buttons\\WHITE8X8")
+hitFlash:SetBlendMode("ADD")
+hitFlash:SetAlpha(0)
+barrier.hit = hitFlash:CreateAnimationGroup()
+local hitIn = barrier.hit:CreateAnimation("Alpha")
+hitIn:SetFromAlpha(0)
+hitIn:SetToAlpha(0.55)
+hitIn:SetDuration(0.05)
+local hitOut = barrier.hit:CreateAnimation("Alpha")
+hitOut:SetFromAlpha(0.55)
+hitOut:SetToAlpha(0)
+hitOut:SetStartDelay(0.05)
+hitOut:SetDuration(0.3)
+-- Its last seconds: it flickers
+barrier.melt = barrier:CreateAnimationGroup()
+barrier.melt:SetLooping("BOUNCE")
+local meltFade = barrier.melt:CreateAnimation("Alpha")
+meltFade:SetFromAlpha(1)
+meltFade:SetToAlpha(0.45)
+meltFade:SetDuration(0.45)
+-- Broken: a burst of frost where the bar was, apart from the bar as it's gone by then
+barrier.burst = CreateFrame("Frame", nil, UIParent)
+barrier.burst:SetFrameStrata("MEDIUM")
+barrier.burst:Hide()
+local burstGlow = barrier.burst:CreateTexture(nil, "ARTWORK")
+burstGlow:SetPoint("TOPLEFT", -12, 10)
+burstGlow:SetPoint("BOTTOMRIGHT", 12, -10)
+burstGlow:SetTexture(MEDIA .. "glow")
+burstGlow:SetBlendMode("ADD")
+burstGlow:SetVertexColor(0.6, 0.88, 1)
+local burstIce = barrier.burst:CreateTexture(nil, "OVERLAY")
+burstIce:SetAllPoints()
+burstIce:SetTexture(MEDIA .. "ice_bar")
+burstIce:SetBlendMode("ADD")
+burstIce:SetVertexColor(0.85, 0.95, 1)
+barrier.burstAnim = barrier.burst:CreateAnimationGroup()
+local burstGrow = barrier.burstAnim:CreateAnimation("Scale")
+burstGrow:SetScaleFrom(1, 1)
+burstGrow:SetScaleTo(1.25, 1.9)
+burstGrow:SetDuration(0.45)
+burstGrow:SetSmoothing("OUT")
+local burstFade = barrier.burstAnim:CreateAnimation("Alpha")
+burstFade:SetFromAlpha(1)
+burstFade:SetToAlpha(0)
+burstFade:SetDuration(0.45)
+barrier.burstAnim:SetScript("OnFinished", function() barrier.burst:Hide() end)
+
 barrier.tag = CreateFrame("Frame", nil, barrier)
 barrier.tagEdge = barrier.tag:CreateTexture(nil, "BACKGROUND", nil, -1)
 barrier.tagEdge:SetColorTexture(0, 0, 0, 1)
@@ -1299,7 +1430,13 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 			ns.UpdateBuffs()
 		end)
 	elseif event == "UNIT_ABSORB_AMOUNT_CHANGED" then
+		local was = barrier:IsShown()
 		ns.UpdateBarrier()
+		-- A hit on it: the ice flashes
+		if was and barrier:IsShown() and ns.db.barrier.ice then
+			barrier.hit:Stop()
+			barrier.hit:Play()
+		end
 		return
 	elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 		-- A screen pixel is another size now

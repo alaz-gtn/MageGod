@@ -1,3 +1,7 @@
+# 1.6.0
+
+- **The shield bar looks like ice**: on Ice Barrier (and Frost Ward and the frost potion) the full part of the bar is a slab of ice, with crystal facets, thin cracks and frost on its edges, lighter at the top. A gleam crosses it every few seconds and its end glows. Each hit makes it flash, in its last five seconds it flickers as it melts, and when it breaks it bursts into frost. The other shields keep their own colour with the same light and movement, without the frost. You can turn it all off in the bar's options.
+
 # 1.5.5
 
 - **No more false Ice Block, Evocation and Blink pulses in a fight**: the global cooldown shows all three cooling down at once, and in a fight the game may hide it entirely, so a few spells cast one after another made them pulse as if back. Now, while all three cool down together, that time doesn't count; one of them still cooling down once the others are ready is on its own cooldown, and pulses when it's back.

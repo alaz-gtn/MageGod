@@ -36,6 +36,7 @@ local defaults = {
 	barrier = {
 		enabled = true, width = 160, height = 14, text = true, time = true,
 		icon = true, -- the shield's icon on a tag at its left end, as the mana bar has MP5
+		ice = true, -- frost on it, a gleam, a flash at each hit, a burst when it breaks, a flicker as it ends
 		color = { r = 0.52, g = 0.78, b = 0.92 }, -- Ice Barrier's, and a shield the addon can't tell: frost
 		-- Each other shield in its own colour; the protection potions in their school's
 		colors = {

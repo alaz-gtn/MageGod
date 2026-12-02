@@ -258,6 +258,7 @@ function CreateFrame(kind, name, parent, template)
   function f:SetScript(n, fn) self.scripts[n] = fn end
   function f:GetScript(n) return self.scripts[n] end
   function f:RegisterEvent(e) self.events[e] = true end
+  function f:SetClipsChildren(v) self.clips = v end
   function f:RegisterUnitEvent(e) self.events[e] = true end
   function f:UnregisterEvent(e) self.events[e] = nil end
   function f:CreateTexture() return Texture() end
@@ -826,9 +827,14 @@ S.absorb = 200
 S.now = S.now + 15
 G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
 check(status.value == 200 and bar.text.text == "200" and bar.time.text == "45", "hits taken: 200 left, 45 s")
+check(bar.frost.shown and bar.frost.tex.endswith("ice_bar") and bar.sheen.shown and bar.front.shown and bar.shine.shown,
+      "Ice Barrier looks like ice: frost on it, the light on top, a bright front and a gleam")
+check(bar.clip.clips, "the ice only on the full part of the bar")
 S.absorb = 0
 G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
 check(not bar.shown, "broken: the bar goes")
+check(bar.burst.shown, "with a burst of ice where it was")
+bar.burst.shown = False
 # In combat Forever hides how much it absorbs: the game fills the bar in itself
 S.combat, S.secret = True, True
 G.Fire("PLAYER_REGEN_DISABLED")
@@ -904,8 +910,20 @@ got = shield(28609, 913, "Frost_Ward", (30, 30, 28609))
 check(got == tone("frostWard") and bar.icon.tex == 28609, f"Frost Ward: its own pale frost: {got}")
 got = shield(10193, 900, "Mana_Shield", (60, 60, 10193))
 check(got == tone("manaShield") and bar.time.text == "60", f"Mana Shield: arcane: {got}")
+check(not bar.frost.shown and bar.sheen.shown, "Mana Shield isn't ice: no frost, only the light")
 got = shield(11426, 800, "Ice_Barrier", (60, 60, 11426))
 check(got == [0.52, 0.78, 0.92], f"Ice Barrier: the bar's own frost: {got}")
+check(bar.frost.shown, "Ice Barrier again: its frost back")
+db.barrier.ice = False
+ns.RefreshAll()
+check(not bar.frost.shown and not bar.sheen.shown and not bar.front.shown and not bar.shine.shown,
+      "the ice and its movement can be turned off: a flat bar")
+bar.burst.shown = False
+S.absorb = 0
+ns.UpdateBarrier()
+check(not bar.burst.shown, "and no burst when it breaks")
+db.barrier.ice = True
+ns.RefreshAll()
 got = shield(17543, 2600, "Fire_Protection", (120, 120, 17543))
 check(got == tone("fire") and bar.time.text == "2:00" and list(status.minmax.values()) == [0, 2600],
       f"a Greater Fire Protection Potion: in fire's colour, its two minutes as 2:00: {got}, {bar.time.text}")

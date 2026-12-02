@@ -182,6 +182,7 @@ local L = {
 	OPT_BARRIER_TEXT = "Show how much it still absorbs",
 	OPT_BARRIER_TIME = "Show the seconds it has left",
 	OPT_BARRIER_ICON = "The shield's icon beside it",
+	OPT_BARRIER_ICE = "Ice and movement: frost, a gleam, a flash at each hit and a burst when it breaks",
 	OPT_BARRIER_COLOR = "Its colour",
 	BARRIER_HINT = "A priest's Power Word: Shield shows too, out of combat. The game only gives the total of every shield on you: with two at once the bar shows both, in the colour of the last one. Move it over the game's own bars with the Move displays button.",
 	SEC_MANA = "Mana regeneration",
@@ -426,6 +427,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.OPT_BARRIER_TEXT = "Mostrar cuánto absorbe todavía"
 	L.OPT_BARRIER_TIME = "Mostrar los segundos que le quedan"
 	L.OPT_BARRIER_ICON = "El icono del escudo al lado"
+	L.OPT_BARRIER_ICE = "Hielo y movimiento: escarcha, un destello, un fogonazo con cada golpe y un estallido al romperse"
 	L.OPT_BARRIER_COLOR = "Su color"
 	L.BARRIER_HINT = "El Palabra de poder: escudo de un sacerdote también sale, fuera de combate. El juego solo da el total de todos los escudos que llevas: con dos a la vez la barra muestra los dos, del color del último. Ponla encima de las barras del juego con el botón Mover avisos."
 	L.SEC_MANA = "Regeneración de maná"
