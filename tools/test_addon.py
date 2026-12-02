@@ -313,6 +313,8 @@ function CreateFrame(kind, name, parent, template)
       function button:AddAuraShownAnimation(g) table.insert(self.shownAnims, g) end
       function button:AddAuraAssignedAnimation(g) table.insert(self.assignedAnims, g) end
       function button:SetDurationText(text, opts) self.durationText = { text = text, options = opts } end
+      button.appBars = {}
+      function button:SetApplicationBar(bar, o) table.insert(self.appBars, { bar = bar, options = o }) end
       self.button = button
       options.initializeFrame(button)
     end
@@ -1446,6 +1448,12 @@ files = files_of(art)
 check(files.count(MEDIA + "frost_glow") == 4 and files.count(MEDIA + "frost_core") == 4, f"a snowflake by each hand: {files}")
 check(xs_of(art) == [-102, 102], f"closer in than the embers: {xs_of(art)}")
 check(len(ff.container.button.shownAnims) == 3 and len(ff.container.button.assignedAnims) == 3, "turning, and flying in as it comes")
+bars = list(ff.container.button.appBars.values())
+check(len(bars) == 2 and all(b.options.minApplications == 1 and b.options.maxApplications == 2 for b in bars) and art.chargesShown,
+      "its charges: the game fills a bar from them, empty with one and full with two")
+clipped = [f for f in G.FRAMES.values() if f.clips and (G.Same(f.parent, art.calm) or G.Same(f.parent, art.strike))]
+check(len(clipped) == 2, "the right snowflake only shows over the full part of that bar: with one charge left, only the left one")
+check(all(b.bar.value == 1 for b in bars), "full until the game says otherwise: both in the samples")
 
 # Another number for the same buff, seen out of combat, joins the list
 auras(Clearcasting=(10, 15, 999101))

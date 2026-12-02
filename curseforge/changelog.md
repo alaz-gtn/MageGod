@@ -1,3 +1,7 @@
+# 1.6.3
+
+- **Fingers of Frost shows its charges**: one snowflake for each. With two charges there's one by each hand; once you spend one, the right one goes and only the left one stays. The game itself fills this in, so it works in a fight too.
+
 # 1.6.2
 
 - **The shield bar goes when the shield breaks in a fight**: there the game hides how much it has left, so the addon couldn't see it break and the empty bar stayed, at 0, until its time ran out. Now the bar's visibility is worked out by the game itself from that hidden amount, so it vanishes as soon as the shield is gone.

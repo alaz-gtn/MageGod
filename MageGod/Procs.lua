@@ -8,7 +8,7 @@ local L = ns.L
 -- - Heating Up (Fire, with Pyroblast): each charge takes 25% off your next Pyroblast's cast, 20 sec.
 --   Embers rising on both sides of you
 -- - Fingers of Frost (Frost): your next 2 spells treat the target as Frozen, 15 sec. A snowflake
---   turning by each of your hands
+--   turning by each of your hands, one for each charge: with one left, only the left one
 -- Each one is only watched with its talent: a build without it never sees it, not even its sample.
 -- Forever keeps your buffs from addons in combat, so the game shows them itself, as the lightning
 -- does: an aura container watches each proc's buff, the drawing goes inside its button, and the
@@ -286,13 +286,34 @@ end
 
 -- Fingers of Frost: a snowflake turning by each of your hands
 local function Frost(art)
+	-- The right one is the second charge. In a fight the charges are secret too, so the game shows
+	-- it: the snowflake sits in a frame that only shows what lies over the full part of a bar the
+	-- game fills from your charges, empty with one and full with two. Full until the game says
+	-- otherwise, so the samples show both
+	art.charges = {}
+	local function Second(layer)
+		local bar = CreateFrame("StatusBar", nil, layer)
+		bar:SetAllPoints(art.parent)
+		bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+		bar:SetStatusBarColor(0, 0, 0, 0)
+		bar:SetMinMaxValues(0, 1)
+		bar:SetValue(1)
+		local clip = CreateFrame("Frame", nil, layer)
+		local fill = bar:GetStatusBarTexture()
+		clip:SetPoint("TOPLEFT", bar, "TOPLEFT")
+		if fill then clip:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT") else clip:SetAllPoints(bar) end
+		clip:SetClipsChildren(true)
+		art.charges[#art.charges + 1] = bar
+		return clip
+	end
 	local function Flakes(layer)
 		local list = {}
 		for _, side in ipairs({ -1, 1 }) do
+			local holder = side == 1 and Second(layer) or layer
 			list[#list + 1] = { side = side,
-				Tex(art, layer, "proc_spot", "BACKGROUND", 0, side, FLAKE_Y, 120, 120, 0, FLAKE_K),
-				Tex(art, layer, "frost_glow", "ARTWORK", 0, side, FLAKE_Y, 96, 96, 0, FLAKE_K),
-				Tex(art, layer, "frost_core", "ARTWORK", 1, side, FLAKE_Y, 96, 96, 0.65, FLAKE_K) }
+				Tex(art, holder, "proc_spot", "BACKGROUND", 0, side, FLAKE_Y, 120, 120, 0, FLAKE_K),
+				Tex(art, holder, "frost_glow", "ARTWORK", 0, side, FLAKE_Y, 96, 96, 0, FLAKE_K),
+				Tex(art, holder, "frost_core", "ARTWORK", 1, side, FLAKE_Y, 96, 96, 0.65, FLAKE_K) }
 		end
 		return list
 	end
@@ -311,7 +332,7 @@ local function Frost(art)
 	-- they fade into the calm
 	local spin, glows, flashes = Group(art, art.assigned), Group(art, art.assigned), Group(art, art.assigned)
 	for _, flake in ipairs(Flakes(art.strike)) do
-		local flash = Tex(art, art.strike, "proc_spot", "OVERLAY", 0, flake.side, FLAKE_Y, 160, 160, 0.35, FLAKE_K)
+		local flash = Tex(art, flake[1]:GetParent() or art.strike, "proc_spot", "OVERLAY", 0, flake.side, FLAKE_Y, 160, 160, 0.35, FLAKE_K)
 		for order = 1, 4 do
 			for _, part in ipairs({ flake[2], flake[3] }) do
 				Flip(spin, part, order, FLURRY)
@@ -365,6 +386,18 @@ local function Dress(button, box, e)
 		or options and pcall(button.SetDurationText, button, art.timer)) then
 		art.noTimer = true
 		art.timer:Hide()
+	end
+	-- Fingers of Frost's charges: the game fills the bars that show the second snowflake. If it
+	-- won't, both stay, as before
+	if art.charges then
+		local ok = true
+		for _, bar in ipairs(art.charges) do
+			ok = pcall(button.SetApplicationBar, button, bar, { minApplications = 1, maxApplications = 2 }) and ok
+		end
+		if not ok then
+			for _, bar in ipairs(art.charges) do bar:SetValue(1) end
+		end
+		art.chargesShown = ok
 	end
 	e.dressed = art
 end
