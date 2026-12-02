@@ -1,3 +1,7 @@
+# 1.6.2
+
+- **The shield bar goes when the shield breaks in a fight**: there the game hides how much it has left, so the addon couldn't see it break and the empty bar stayed, at 0, until its time ran out. Now the bar's visibility is worked out by the game itself from that hidden amount, so it vanishes as soon as the shield is gone.
+
 # 1.6.1
 
 - **A softer ice on the shield bar**: the frost, the light on top, the gleam and the flashes were too bright and made the bar look white. Now they're about half as strong and tinted blue, so the bar keeps Ice Barrier's colour.

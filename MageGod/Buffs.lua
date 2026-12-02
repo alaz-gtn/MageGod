@@ -1050,6 +1050,7 @@ for _, shield in ipairs(SHIELDS) do
 	for _, id in ipairs(shield.ids) do shieldById[id] = shield end
 end
 local barrier
+local barrierShown, leftCurve -- the frame the bar sits in, and its alpha from what the shield has left
 local barrierEnds = 0 -- GetTime() when the shield runs out
 local barrierFull -- what it absorbed at the start: may be hidden
 local current -- the shield the bar shows: its colour
@@ -1181,6 +1182,7 @@ function ns.UpdateBarrier()
 		-- A sample to drag and size
 		barrier.status:SetMinMaxValues(0, 811)
 		barrier.status:SetValue(600)
+		barrierShown:SetAlpha(1)
 		barrier.text:SetText(o.text and "600" or "")
 		barrier.time:SetText(o.time and "42" or "")
 		barrier:SetShown(o.enabled)
@@ -1230,6 +1232,13 @@ function ns.UpdateBarrier()
 		return
 	end
 	barrier.status:SetValue(amount)
+	-- Hidden: gone at nothing all the same, the game working it out. Readable: it's more than nothing
+	local shownAlpha = 1
+	if hidden and leftCurve and leftCurve.Evaluate then
+		local ok, alpha = pcall(leftCurve.Evaluate, leftCurve, amount)
+		if ok and alpha ~= nil then shownAlpha = alpha end
+	end
+	barrierShown:SetAlpha(shownAlpha)
 	if o.text then barrier.text:SetFormattedText("%d", amount) else barrier.text:SetText("") end
 	-- A potion's two minutes as 2:00, the rest in seconds
 	local left = ceil(barrierEnds - now)
@@ -1244,7 +1253,19 @@ function ns.UpdateBarrier()
 	barrier:Show()
 end
 
-barrier = CreateFrame("Frame", "MageGodBarrier", UIParent)
+-- In a fight the game hides what the shield has left, so the addon can't see it break: the bar
+-- sits in a frame whose alpha the game itself works out from that hidden amount, 0 at nothing
+-- and 1 with anything left (a curve), and the bar vanishes as the shield breaks
+barrierShown = CreateFrame("Frame", nil, UIParent)
+barrierShown:SetAllPoints(UIParent)
+if C_CurveUtil and C_CurveUtil.CreateCurve then
+	leftCurve = C_CurveUtil.CreateCurve()
+	if Enum and Enum.LuaCurveType then leftCurve:SetType(Enum.LuaCurveType.Linear) end
+	leftCurve:AddPoint(0, 0)
+	leftCurve:AddPoint(1, 1)
+	leftCurve:AddPoint(10000000, 1)
+end
+barrier = CreateFrame("Frame", "MageGodBarrier", barrierShown)
 barrier:SetSize(160, 14)
 barrier:Hide()
 -- Flat and square, like the mana bar: a plain fill on a dark back, a black edge one screen pixel

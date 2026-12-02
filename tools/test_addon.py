@@ -72,6 +72,8 @@ C_CurveUtil = { CreateCurve = function()
   local c = { points = {} }
   function c:SetType() end
   function c:AddPoint(x, y) table.insert(self.points, { x, y }) end
+  -- As the game's: a hidden value in, a hidden value out
+  function c:Evaluate(x) local v = CurveAt(self, Unwrap(x)) if issecretvalue(x) then return Hidden(v) end return v end
   return c
 end }
 local function EvalCurve(c, x)
@@ -80,6 +82,7 @@ local function EvalCurve(c, x)
   for i = 2, #p do if x <= p[i][1] then local a, b = p[i - 1], p[i] return a[2] + (b[2] - a[2]) * (x - a[1]) / (b[1] - a[1]) end end
   return p[#p][2]
 end
+CurveAt = EvalCurve
 UnitPowerPercent = function(_, _, _, curve)
   local share = G.mana / G.manaMax
   local v = curve and EvalCurve(curve, share) or share
@@ -846,6 +849,12 @@ check(bar.shown and list(status.minmax.values()) == [0, 500] and status.hiddenVa
 S.absorb = G.Hidden(120)
 G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
 check(status.value == 120 and bar.text.text == "120", "and go down with it")
+check(bar.parent.alpha == 1, "something left: it shows")
+S.absorb = G.Hidden(0)
+G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
+check(bar.parent.alpha == 0 and bar.parent.hiddenAlpha, "broken in the fight, hidden: the game itself makes the bar vanish")
+S.absorb = G.Hidden(120)
+G.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
 S.now = S.now + 61
 ns.UpdateBuffs()
 check(not bar.shown, "after its minute it goes")
