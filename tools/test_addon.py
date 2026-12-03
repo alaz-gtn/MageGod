@@ -218,6 +218,7 @@ local function Texture() local t = { shown = true } setmetatable(t, { __index = 
   if k == "SetShown" then self.shown = (...) and true or false
   elseif k == "Hide" then self.shown = false elseif k == "Show" then self.shown = true
   elseif k == "IsShown" then return self.shown
+  elseif k == "GetParent" then return rawget(self, "parent")
   elseif k == "SetTexture" then self.tex = ... elseif k == "SetDesaturated" then self.desat = ...
   elseif k == "SetColorTexture" or k == "SetTextColor" or k == "SetVertexColor" then self.color = { ... }
   elseif k == "SetText" then
@@ -264,7 +265,7 @@ function CreateFrame(kind, name, parent, template)
   function f:SetClipsChildren(v) self.clips = v end
   function f:RegisterUnitEvent(e) self.events[e] = true end
   function f:UnregisterEvent(e) self.events[e] = nil end
-  function f:CreateTexture() return Texture() end
+  function f:CreateTexture() local t = Texture() t.parent = self return t end
   -- A text made from a template has its font; one made bare has none until it's given one
   function f:CreateFontString(_, _, template) local t = Texture() t.isFont = true if template then t.font = { template } end return t end
   function f:SetAlpha(a) self.alpha = Unwrap(a) self.hiddenAlpha = issecretvalue(a) end
@@ -313,8 +314,18 @@ function CreateFrame(kind, name, parent, template)
       function button:AddAuraShownAnimation(g) table.insert(self.shownAnims, g) end
       function button:AddAuraAssignedAnimation(g) table.insert(self.assignedAnims, g) end
       function button:SetDurationText(text, opts) self.durationText = { text = text, options = opts } end
-      button.appBars = {}
-      function button:SetApplicationBar(bar, o) table.insert(self.appBars, { bar = bar, options = o }) end
+      -- As the game's (Blizzard_CustomAuraButton): one bar per button, a new one replaces it; with
+      -- the aura's charges it's filled, and shown only from minApplications on
+      button.appBarCalls = 0
+      function button:SetApplicationBar(bar, o) self.appBarCalls = self.appBarCalls + 1 self.appBar = { bar = bar, options = o } end
+      function button:ApplyApplications(n)
+        if not self.appBar then return end
+        local bar, o = self.appBar.bar, self.appBar.options
+        local lo = o.minApplications or 0
+        bar:SetMinMaxValues(lo, math.max(o.maxApplications or 1, 1))
+        bar:SetValue(n)
+        bar:SetShown(n >= lo)
+      end
       self.button = button
       options.initializeFrame(button)
     end
@@ -1448,12 +1459,25 @@ files = files_of(art)
 check(files.count(MEDIA + "frost_glow") == 4 and files.count(MEDIA + "frost_core") == 4, f"a snowflake by each hand: {files}")
 check(xs_of(art) == [-102, 102], f"closer in than the embers: {xs_of(art)}")
 check(len(ff.container.button.shownAnims) == 3 and len(ff.container.button.assignedAnims) == 3, "turning, and flying in as it comes")
-bars = list(ff.container.button.appBars.values())
-check(len(bars) == 2 and all(b.options.minApplications == 1 and b.options.maxApplications == 2 for b in bars) and art.chargesShown,
-      "its charges: the game fills a bar from them, empty with one and full with two")
-clipped = [f for f in G.FRAMES.values() if f.clips and (G.Same(f.parent, art.calm) or G.Same(f.parent, art.strike))]
-check(len(clipped) == 2, "the right snowflake only shows over the full part of that bar: with one charge left, only the left one")
-check(all(b.bar.value == 1 for b in bars), "full until the game says otherwise: both in the samples")
+def seen(t):
+    """Drawn on screen: it and every frame up to the button shown"""
+    f = t
+    while f is not None and not G.Same(f, ff.container.button):
+        if f.shown is False:
+            return False
+        f = f.parent
+    return True
+right = [e[1] for e in art.placed.values() if e[2] == 1]
+left = [e[1] for e in art.placed.values() if e[2] == -1]
+button = ff.container.button
+check(button.appBarCalls == 1 and button.appBar.options.minApplications == 2 and art.chargesShown,
+      "its charges: one bar for the button (the game keeps only one), shown with both")
+check(all(seen(t) for t in right + left), "shown until the game says otherwise: both in the samples")
+button.ApplyApplications(button, 1)
+check(not any(seen(t) for t in right) and all(seen(t) for t in left),
+      "one charge left: only the left snowflake, in the calm and as it comes alike")
+button.ApplyApplications(button, 2)
+check(all(seen(t) for t in right + left), "both charges: both snowflakes")
 
 # Another number for the same buff, seen out of combat, joins the list
 auras(Clearcasting=(10, 15, 999101))

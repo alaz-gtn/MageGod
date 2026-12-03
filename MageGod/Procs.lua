@@ -105,6 +105,10 @@ local function Fit(art)
 	end
 	pcall(art.calm.SetAlpha, art.calm, min(db.calm / 100 * (CALM_BOOST[art.key] or 1), 1))
 	pcall(art.strike.SetAlpha, art.strike, db.alpha / 100)
+	-- The snowflake of the second charge, on its own bar, with the same strength
+	for layer, frame in pairs(art.second or {}) do
+		pcall(frame.SetAlpha, frame, layer == art.calm and min(db.calm / 100 * (CALM_BOOST[art.key] or 1), 1) or db.alpha / 100)
+	end
 	-- The seconds left: the range's font, outlined, in a lighter shade of the colour; the circle's a
 	-- little smaller, inside it
 	local size = art.key == "clearcasting" and max(floor(db.timerSize * 0.8), 10) or db.timerSize
@@ -287,24 +291,22 @@ end
 -- Fingers of Frost: a snowflake turning by each of your hands
 local function Frost(art)
 	-- The right one is the second charge. In a fight the charges are secret too, so the game shows
-	-- it: the snowflake sits in a frame that only shows what lies over the full part of a bar the
-	-- game fills from your charges, empty with one and full with two. Full until the game says
-	-- otherwise, so the samples show both
-	art.charges = {}
+	-- it: the right snowflake sits on a bar the game shows only with both charges. A button holds
+	-- one such bar, so one for the calm and the strike alike, each with its own layer inside.
+	-- Shown until the game says otherwise, so the samples show both
+	local second = CreateFrame("StatusBar", nil, art.parent)
+	second:SetAllPoints(art.parent)
+	second:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+	second:SetStatusBarColor(0, 0, 0, 0)
+	second:SetMinMaxValues(0, 1)
+	second:SetValue(1)
+	art.charges = second
+	art.second = {}
 	local function Second(layer)
-		local bar = CreateFrame("StatusBar", nil, layer)
-		bar:SetAllPoints(art.parent)
-		bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-		bar:SetStatusBarColor(0, 0, 0, 0)
-		bar:SetMinMaxValues(0, 1)
-		bar:SetValue(1)
-		local clip = CreateFrame("Frame", nil, layer)
-		local fill = bar:GetStatusBarTexture()
-		clip:SetPoint("TOPLEFT", bar, "TOPLEFT")
-		if fill then clip:SetPoint("BOTTOMRIGHT", fill, "BOTTOMRIGHT") else clip:SetAllPoints(bar) end
-		clip:SetClipsChildren(true)
-		art.charges[#art.charges + 1] = bar
-		return clip
+		local frame = CreateFrame("Frame", nil, second)
+		frame:SetAllPoints(second)
+		art.second[layer] = frame
+		return frame
 	end
 	local function Flakes(layer)
 		local list = {}
@@ -387,17 +389,11 @@ local function Dress(button, box, e)
 		art.noTimer = true
 		art.timer:Hide()
 	end
-	-- Fingers of Frost's charges: the game fills the bars that show the second snowflake. If it
-	-- won't, both stay, as before
+	-- Fingers of Frost's charges: the game shows the bar of the second snowflake only with both. If
+	-- it won't, both stay, as before
 	if art.charges then
-		local ok = true
-		for _, bar in ipairs(art.charges) do
-			ok = pcall(button.SetApplicationBar, button, bar, { minApplications = 1, maxApplications = 2 }) and ok
-		end
-		if not ok then
-			for _, bar in ipairs(art.charges) do bar:SetValue(1) end
-		end
-		art.chargesShown = ok
+		art.chargesShown = pcall(button.SetApplicationBar, button, art.charges, { minApplications = 2, maxApplications = 2 })
+		if not art.chargesShown then art.charges:Show() end
 	end
 	e.dressed = art
 end
