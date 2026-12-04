@@ -503,6 +503,8 @@ local HEADER_BLUE = { 0.45, 0.85, 1 }
 -- A thin font for these: the game's narrow Arial
 local ThinFont = ns.ThinFont
 
+local foodStock = {} -- { id, count }, in the order of your bags
+
 local function Extras(expiring)
 	local list = {}
 	local o = ns.db.scrolls
@@ -519,7 +521,15 @@ local function Extras(expiring)
 		if o.decipher then list[#list + 1] = { icon = ItemIcon(211780), text = L.DECIPHER } end
 		return list
 	end
-	if FoodMissing() then list[#list + 1] = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, grey = true, food = true } end
+	if FoodMissing() then
+		local r = { icon = ns.SpellIcon(WELL_FED), text = L.FOOD_MISSING, grey = true, food = true }
+		-- Only one XP food in your bags: the click eats it, no list to pick it from
+		if #foodStock == 1 then
+			local id = foodStock[1].id
+			r.food, r.item, r.use, r.click = nil, id, "item:" .. id, L.CLICK_EAT
+		end
+		list[#list + 1] = r
+	end
 	if not ns.IsMage() or inCombat or Dead() then return list end
 	if o.imbue and not UsedLately("imbue") and not Imbued() then
 		local kind = MainHandKind()
@@ -581,7 +591,6 @@ end
 -- The XP food in your bags: food whose tooltip promises Well Fed (in Forever, cooked food, which
 -- also gives +5% XP from kills). Each item is looked at once its tooltip has loaded
 local xpFood = {} -- by item: true / false
-local foodStock = {} -- { id, count }, in the order of your bags
 
 local function IsXPFood(id, bag, slot)
 	if xpFood[id] ~= nil then return xpFood[id] end

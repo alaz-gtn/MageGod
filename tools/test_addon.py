@@ -709,13 +709,22 @@ G.Fire("BAG_UPDATE_DELAYED")
 check(menu_rows() == [(L.NO_XP_FOOD, None, None)], f"its text not loaded yet: not on the list ({menu_rows()})")
 S.tipsLoading = False
 G.Fire("BAG_UPDATE_DELAYED")
-check(menu_rows() == [("Roasted Boar Meat  x57", "item", "item:703")], f"and once it is, there it is: {menu_rows()}")
+def eats():
+    r = next(r for r in G.ShownIcons(food).values() if r.text.text == L.FOOD_MISSING)
+    return (r.attrs["type"], r.attrs["item"], bool(r.isFood), r.clickText)
+
+
+check(eats() == ("item", "item:703", False, L.CLICK_EAT) and not menu.shown,
+      f"and once it is, there it is; the only one: the row eats it, no list: {eats()}")
 # Should Forever name the buff otherwise, "well fed" in the food's text and on the buff still count
 G.SPELLS[19705] = "Fed Up"
 G.Fire("SPELLS_CHANGED")
 S.bags = lua.table_from({0: lua.table_from([lua.table(704, 3)])})
 G.Fire("BAG_UPDATE_DELAYED")
-check(menu_rows() == [("Smoked Bear Meat  x3", "item", "item:704")], f"another buff name: the food still counts: {menu_rows()}")
+check(eats() == ("item", "item:704", False, L.CLICK_EAT), f"another buff name: the food still counts: {eats()}")
+S.bags = lua.table_from({0: lua.table_from([lua.table(704, 3), lua.table(700, 1)])})
+G.Fire("BAG_UPDATE_DELAYED")
+check(eats() == (None, None, True, None), f"two of them again: the row opens the list: {eats()}")
 S.bags = lua.table_from({0: lua.table_from([lua.table(701, 10)])})
 G.Fire("BAG_UPDATE_DELAYED")
 G.Fire("PLAYER_REGEN_DISABLED")

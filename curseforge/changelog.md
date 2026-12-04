@@ -1,3 +1,7 @@
+# 1.6.5
+
+- **One click less for your XP food**: when you carry only one kind of food that gives XP, a click on the food reminder eats it straight away instead of opening the list to pick it from. With two or more kinds, the list opens as before.
+
 # 1.6.4
 
 - **Fingers of Frost really drops a snowflake with one charge**: in 1.6.3 the right snowflake still stayed after spending a charge, because the game only follows one bar per buff and the addon had given it two. Now one bar carries the whole right snowflake, and the game hides it while you have a single charge.
