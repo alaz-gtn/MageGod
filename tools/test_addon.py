@@ -2323,6 +2323,52 @@ pyro.button.ApplyApplications(pyro.button, 2)
 check(not bar.bar.shown, "two charges: no Pyroblast")
 pyro.button.ApplyApplications(pyro.button, 3)
 check(bar.bar.shown, "three: Pyroblast")
+# The next one: half its size, to its right, the first on once the one shown is cast
+after = G.NAMED["MageGodRotationNext"]
+check(G.rawequal(after.parent, place) and after.point[1] == "LEFT" and after.point[3] == "RIGHT", "the next one, to its right")
+check(after.width == db.rotation.size // 2, "half its size: " + str(after.width))
+on()
+check(ns.rotationNext == "blast" and after.shown, "Arcane Wrath now: Arcane Blast next")
+G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=6, startTime=S.now)
+on()
+check(ns.rotationNext == "blast", "Arcane Blast now, no charges: Arcane Blast again next")
+auras(Arcane_Blast=(10, 15, 400574))
+S.auraTimes["Arcane Blast"][4] = 1
+lua.execute('BLAST_ONE = true')
+lua.execute('C_UnitAuras.GetAuraDataByIndex = (function(f) return function(u, i, filter) local a = f(u, i, filter) if BLAST_ONE and a and a.name == "Arcane Blast" then a.applications = 1 end return a end end)(C_UnitAuras.GetAuraDataByIndex)')
+check("blast" in on() and ns.rotationNext == "fireBlast", "one charge: Arcane Blast now, then Fire Blast")
+G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 7)
+check("fireBlast" not in on() and ns.rotationNext == "fireBlast", "Fire Blast back within the cast: it's still next")
+G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 2)
+check("fireBlast" not in on() and ns.rotationNext == "scorch", "Fire Blast far off: Scorch next")
+lua.execute('BLAST_ONE = false')
+auras()
+G.COOLDOWNS[2136] = None
+# Missile Barrage: out of combat from its buff, and its glow learned
+lua.execute("GLOWS = {} C_SpellActivationOverlay = { IsSpellOverlayed = function(id) return GLOWS[id] or false end }")
+G.GLOWS[5143] = True
+auras(Missile_Barrage=(10, 15, 400589))
+on()
+check(steps["missiles"].on and ns.rotationNext == "blast", "Missile Barrage up: the missiles first, Arcane Blast next")
+check(db.rotation.glow.missiles.yes >= 1, "its glow seen with the buff: learned")
+# In a fight: buffs secret, the glow says it
+S.secret = True
+G.MANA_COSTS[400574] = None
+on()
+check(steps["missiles"].on is True and ns.rotationNext == "blast", "in a fight, by its glow: the missiles first, Arcane Blast next")
+G.GLOWS[5143] = False
+on()
+check(not steps["missiles"].on and ns.rotationNext == "blast", "the glow gone: Arcane Blast first and next")
+S.secret = False
+auras()
+G.GLOWS[5143] = None
+G.COOLDOWNS[1326079] = None
+db.rotation.next = False
+on()
+check(not after.shown, "the next one can be turned off")
+db.rotation.next = True
+on()
+check(after.shown, "and on again")
 # A step turned off
 db.rotation.steps.scorch = False
 ns.StyleRotation()

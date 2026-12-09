@@ -111,6 +111,8 @@ local defaults = {
 		steps = {}, -- a step set to false is left out
 		cd = {}, -- each step's own cooldown, as the game last said it
 		blastCost = {}, -- Arcane Blast's cost with no charges, by rank
+		next = true, -- the next one beside it, half its size
+		glow = {}, -- by step: how often the spell's glow went with its buff (yes) or not (no)
 	},
 	-- Fire Vulnerability and Winter's Chill on your target, beside its nameplate
 	debuffs = { enabled = true },

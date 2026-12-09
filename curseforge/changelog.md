@@ -1,3 +1,8 @@
+# 1.7.1
+
+- **The next spell**: beside the rotation icon, half its size and to its right, the spell that comes after the one shown: what will be first once you've cast it (its cooldown starts, the proc is used, Arcane Blast gets one more charge), counting Arcane Wrath or Fire Blast if they're back by the time the cast ends. It can be turned off in the Procs tab.
+- In a fight it reads Missile Barrage and Heating Up from the glow the game puts on the spell, once it has seen out of combat that the glow goes with the buff. Until then, in a fight it takes those procs as not up for the next icon (the main icon still shows them).
+
 # 1.7.0
 
 - **Rotation**: one icon with the spell to cast now, by priority: Arcane Wrath when it's ready, Arcane Missiles with Missile Barrage, Arcane Blast until it has 2 charges (to save mana), Pyroblast with 3 charges of Heating Up, Fire Blast, and Scorch to fill. It shows in a fight or with an enemy targeted, only for the spells you know and have the mana for. Each step can be turned off in the Procs tab, where you also set its size; move it with /magegod unlock. /magegod rotation says how each step is read.

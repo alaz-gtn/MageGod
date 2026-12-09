@@ -15,7 +15,12 @@ local L = ns.L
 -- cooling down (the game says that much in a fight, though the global cooldown makes every spell
 -- look so), whether you have the mana, and Arcane Blast's charges, from its buff out of combat,
 -- from its cost (each charge doubles it) or by counting your casts. If none of that can be read,
--- Arcane Blast shows without the 2-charge rule
+-- Arcane Blast shows without the 2-charge rule.
+-- Beside it, half its size, the next one (asked for on 9 Dec 2026): what would be first once you've
+-- cast this one (its cooldown starts, the proc goes, Arcane Blast gets one more charge), counting the
+-- cooldowns over by then. That one the addon draws itself, so it needs the procs' state: out of a
+-- fight from the buffs, in one from the glow the game puts on the spell, once the addon has seen that
+-- the glow goes with the buff (out of combat). Without it, in a fight it takes the proc as not up
 local DEFAULT_POINT = { "CENTER", "CENTER", 0, -110 }
 local TICK = 0.1
 local GAP = 10 -- frame levels between two steps
@@ -42,8 +47,11 @@ end
 -- Spells with no cooldown of their own: one of them cooling down is the global cooldown
 local GCD_REFS = { "scorch", "blast" }
 
+local NEXT_GAP = 4 -- between the icon and the next one
+local GLOW_MISSES = 3 -- the glow said otherwise this many times: it isn't trusted
+
 local db
-local place, spot
+local place, spot, after
 local pending -- out of combat, build and fit it again
 local blast = { charges = 0 } -- Arcane Blast's charges: count, since (the first one), how (aura, cost, casts)
 
@@ -99,12 +107,18 @@ end
 -- spell looks cooling down: then it keeps what it was, unless you just cast it
 local function Ready(s, now, gcd)
 	local cooling, info = Cooling(s.spell)
+	local cd = db.cd[s.key] or s.cd
+	-- How long until it's back, for the next icon: from the game, or from your cast
+	s.left = s.castAt and cd - (now - s.castAt) or nil
 	if info then
 		-- Its own cooldown, as long as the game says it (talents shorten Fire Blast's)
-		local duration = Plain(info.duration)
-		if duration and duration > 1.6 then db.cd[s.key] = duration end
+		local duration, start = Plain(info.duration), Plain(info.startTime)
+		if duration and duration > 1.6 then
+			db.cd[s.key] = duration
+			cd = duration
+			if start then s.left = start + duration - now end
+		end
 	end
-	local cd = db.cd[s.key] or s.cd
 	local fresh = s.castAt and now - s.castAt < cd
 	if cooling == false then
 		s.ready = true
@@ -177,6 +191,66 @@ local function BlastCharges(now)
 	blast.how = nil
 end
 
+-- The glow the game puts on a spell (a proc up): true, false, or nil when it won't say
+local function Glow(spell)
+	local check = C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed or IsSpellOverlayed
+	if not check then return nil end
+	local ok, glowing = pcall(check, spell)
+	if not ok then return nil end
+	glowing = Plain(glowing)
+	if glowing == nil then return nil end
+	return glowing and true or false
+end
+
+-- The buff a game-drawn step hangs on, with the charges it asks for: out of combat only
+local function BuffUp(s)
+	if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
+	if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex and s.spells) then return end
+	for i = 1, 40 do
+		local aura = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
+		if not aura then break end
+		if ns.IsSecret(aura) then return end
+		local id = Plain(aura.spellId)
+		if id and s.spells[id] then
+			return (Plain(aura.applications) or 1) >= (s.charges or 1)
+		end
+	end
+	return false
+end
+
+-- A game-drawn step on now? From its buff out of combat (and then the addon learns whether its glow
+-- goes with it), from its glow in a fight if it does. nil: can't tell
+local function ProcUp(s)
+	if not s.container then return false end -- the game doesn't draw it: never first
+	local glow = Glow(s.spell)
+	local seen = BuffUp(s)
+	local learned = db.glow[s.key] or {}
+	if seen ~= nil then
+		if glow ~= nil and (seen or glow) then
+			if glow == seen then
+				learned.yes = min((learned.yes or 0) + 1, 1000)
+			else
+				learned.no = min((learned.no or 0) + 1, 1000)
+			end
+			db.glow[s.key] = learned
+		end
+		return seen
+	end
+	if glow ~= nil and (learned.yes or 0) > 0 and (learned.no or 0) < GLOW_MISSES then return glow end
+end
+
+local function GlowTrusted(s)
+	local learned = db.glow[s.key] or {}
+	return (learned.yes or 0) > 0 and (learned.no or 0) < GLOW_MISSES
+end
+
+-- How long a spell takes to cast, for what's back by then: the global cooldown at least
+local function CastTime(spell)
+	local info = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spell)
+	local ms = type(info) == "table" and not ns.IsSecret(info) and Plain(info.castTime) or nil
+	return max((ms or 0) / 1000, 1.5)
+end
+
 -- The icon of one step: a square with a thin dark edge
 local function Square(parent, spell)
 	local frame = CreateFrame("Frame", nil, parent)
@@ -242,6 +316,7 @@ local function BuildAura(s)
 	if s.broken or not s.spell or not (CustomAuraContainerAuraProcessingPolicy and C_UnitAuras) then return end
 	if s.from == "heating" and not (ns.HasProcTalent and ns.HasProcTalent("heating")) then return end
 	local spells, list = AuraList(s)
+	s.spells = spells
 	local ok, box = pcall(CreateFrame, "AuraContainer", nil, s.layer, "CustomAuraContainerTemplate")
 	if not ok or not box then
 		s.broken = true
@@ -311,6 +386,9 @@ function ns.UpdateRotation()
 	if ns.unlocked then
 		spot:Show()
 		place:Show()
+		-- The next one's place too, with a sample
+		after.square.icon:SetTexture(ns.SpellIcon(STEPS[3].ids[1]))
+		after:SetShown(db.next and true or false)
 		return
 	end
 	spot:Hide()
@@ -323,18 +401,62 @@ function ns.UpdateRotation()
 	if not show then return end
 	local now = GetTime()
 	local gcd = GlobalRunning()
+	local charges
 	for _, s in ipairs(STEPS) do
-		if s.square and not s.aura then
+		if s.aura then
+			s.on = ProcUp(s)
+		elseif s.square then
 			local on = s.spell ~= nil and Usable(s.spell)
+			s.usable = on
 			if on and s.cd then on = Ready(s, now, gcd) end
 			if on and s.key == "blast" then
-				local charges = BlastCharges(now)
+				charges = BlastCharges(now)
 				on = charges == nil or charges < BLAST_CHARGES
 			end
 			s.square:SetShown(on and true or false)
 			s.on = on
+		else
+			s.on = false
 		end
 	end
+	ns.UpdateNext(now, charges)
+end
+
+-- The next one: the first step on once you've cast the one shown now
+function ns.UpdateNext(now, charges)
+	local first
+	for _, s in ipairs(STEPS) do
+		if s.on then
+			first = s
+			break
+		end
+	end
+	local soon = first and CastTime(first.spell) or 0
+	local nextStep
+	for _, s in ipairs(STEPS) do
+		local on = s.on and true or false
+		if s == first then
+			-- Cast: its cooldown starts and the proc goes; Arcane Blast one charge more; Scorch stays
+			if s.key == "blast" then
+				on = charges == nil or charges + 1 < BLAST_CHARGES
+			elseif s.key ~= "scorch" then
+				on = false
+			end
+		elseif not on and s.cd and s.usable and s.left and s.left > 0 and s.left <= soon then
+			on = true -- back by the time this one's cast
+		end
+		if on then
+			nextStep = s
+			break
+		end
+	end
+	ns.rotationNext = nextStep and nextStep.key or nil
+	if not (after and db.next and first and nextStep) then
+		if after then after:Hide() end
+		return
+	end
+	after.square.icon:SetTexture(ns.SpellIcon(nextStep.spell))
+	after:Show()
 end
 
 function ns.StyleRotation()
@@ -344,6 +466,7 @@ function ns.StyleRotation()
 		return
 	end
 	place:SetSize(db.size, db.size)
+	after:SetSize(floor(db.size / 2 + 0.5), floor(db.size / 2 + 0.5))
 	ns.PlaceFrame(place)
 	Build()
 	ns.UpdateRotation()
@@ -380,13 +503,16 @@ local function Report()
 		elseif not s.spell then
 			state = L.ROTATION_UNKNOWN
 		elseif s.aura then
-			state = s.container and format(L.ROTATION_WATCHING, s.watching) or L.ROTATION_REFUSED
+			state = s.container and format(L.ROTATION_WATCHING, s.watching) .. " " .. (GlowTrusted(s) and L.ROTATION_GLOW or L.ROTATION_NO_GLOW)
+				or L.ROTATION_REFUSED
 		else
 			state = s.on and L.ROTATION_ON or L.ROTATION_WAITING
 		end
 		ns.Print(format("%d. %s: %s", s.order, name, state))
 	end
 	ns.Print(format(L.ROTATION_BLAST, L["ROTATION_HOW_" .. (blast.how or "none")]))
+	local nextStep = ns.rotationNext and byKey[ns.rotationNext]
+	ns.Print(format(L.ROTATION_NEXT, nextStep and nextStep.spell and ns.SpellName(nextStep.spell) or "-"))
 end
 ns.commands.rotation = Report
 ns.commands.rotacion = Report
@@ -412,6 +538,12 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 		spot:SetFrameLevel(BASE_LEVEL + (#STEPS + 2) * GAP)
 		Square(spot, STEPS[1].ids[1])
 		spot:Hide()
+		-- The next one: half its size, to its right
+		after = CreateFrame("Frame", "MageGodRotationNext", place)
+		after:SetPoint("LEFT", place, "RIGHT", NEXT_GAP, 0)
+		after:SetSize(floor(db.size / 2 + 0.5), floor(db.size / 2 + 0.5))
+		after.square = Square(after, STEPS[3].ids[1])
+		after:Hide()
 		ns.Movable(place, "rotation", DEFAULT_POINT, L.ROTATION_NAME)
 		table.insert(ns.refreshers, ns.StyleRotation)
 		self:RegisterEvent("PLAYER_REGEN_ENABLED")

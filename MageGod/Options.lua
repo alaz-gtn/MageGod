@@ -837,6 +837,8 @@ local function Build()
 		function(v) rotation.enabled = v ns.StyleRotation() end, SpellIcon(1326079, "Interface\\Icons\\Spell_Arcane_Blast"))
 	y = Slider(page, y, L.OPT_ROTATION_SIZE, 30, 100, 2, function() return rotation.size end,
 		function(v) rotation.size = v ns.StyleRotation() end)
+	y = Check(page, y, L.OPT_ROTATION_NEXT, function() return rotation.next end,
+		function(v) rotation.next = v ns.StyleRotation() end)
 	for i, step in ipairs(ns.ROTATION_STEPS) do
 		local name = SpellName(step.ids[1]) or step.key
 		local text = name
