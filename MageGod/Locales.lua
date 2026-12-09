@@ -114,6 +114,25 @@ local L = {
 	OPT_PULSE_ALSO = "Also when %s is back",
 	KICK_NAME = "Interrupt",
 	OPT_KICK = "%s ready while your target casts",
+	ROTATION_NAME = "Rotation",
+	OPT_ROTATION = "The rotation: one icon with the spell to cast now",
+	OPT_ROTATION_SIZE = "Icon size",
+	OPT_ROTATION_STEP = "%d. %s",
+	ROTATION_STEP_MISSILES = "%s with %s",
+	ROTATION_STEP_BLAST = "%s until it has %d charges (saves mana)",
+	ROTATION_STEP_PYRO = "%s with %d charges of %s",
+	ROTATION_HINT = "It shows in a fight, or with an enemy targeted: the first step that's on, in this order. Arcane Wrath and Fire Blast when they're ready, all of them only with the mana for it. /magegod rotation says how each step is read.",
+	ROTATION_OFF = "turned off",
+	ROTATION_UNKNOWN = "you don't know it",
+	ROTATION_WATCHING = "the game shows it with the buff (%s)",
+	ROTATION_REFUSED = "the game won't show it: left out",
+	ROTATION_ON = "on now",
+	ROTATION_WAITING = "not now",
+	ROTATION_BLAST = "Arcane Blast's charges: %s.",
+	ROTATION_HOW_aura = "read from its buff",
+	ROTATION_HOW_cost = "worked out from its mana cost",
+	ROTATION_HOW_casts = "counted from your casts",
+	ROTATION_HOW_none = "can't be read yet (it shows without the 2-charge rule)",
 	OPT_DEBUFFS = "%s and %s on your target, with stacks and seconds, beside its nameplate",
 	PROCS_NAME = "Clearcasting, Heating Up and Fingers of Frost",
 	PROCS_WATCHING = "%s: watching spells %s.",
@@ -249,6 +268,7 @@ local L = {
 		"  /magegod buffs  - what the addon sees of your buffs",
 		"  /magegod lightning  - try the Missile Barrage lightning",
 		"  /magegod procs  - try Clearcasting, Heating Up and Fingers of Frost",
+		"  /magegod rotation  - how each step of the rotation is read",
 		"  /magegod wand  - try the wand's swing timer",
 		"  /magegod blink  - try the pulse for Blink ready",
 		"  /magegod respec  - when the talent reset price drops",
@@ -359,6 +379,24 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.OPT_PULSE_ALSO = "También cuando vuelve %s"
 	L.KICK_NAME = "Interrupción"
 	L.OPT_KICK = "%s listo mientras tu objetivo lanza algo"
+	L.ROTATION_NAME = "Rotación"
+	L.OPT_ROTATION = "La rotación: un icono con el hechizo que toca lanzar"
+	L.OPT_ROTATION_SIZE = "Tamaño del icono"
+	L.ROTATION_STEP_MISSILES = "%s con %s"
+	L.ROTATION_STEP_BLAST = "%s hasta tener %d cargas (ahorra maná)"
+	L.ROTATION_STEP_PYRO = "%s con %d cargas de %s"
+	L.ROTATION_HINT = "Sale en combate o con un enemigo seleccionado: el primer paso que toca, en este orden. Arcane Wrath y Fire Blast cuando están listos, y todos solo si tienes el maná. /magegod rotacion dice cómo se lee cada paso."
+	L.ROTATION_OFF = "apagado"
+	L.ROTATION_UNKNOWN = "no lo conoces"
+	L.ROTATION_WATCHING = "lo muestra el juego con el bufo (%s)"
+	L.ROTATION_REFUSED = "el juego no deja mostrarlo: fuera"
+	L.ROTATION_ON = "toca ahora"
+	L.ROTATION_WAITING = "ahora no"
+	L.ROTATION_BLAST = "Cargas de Arcane Blast: %s."
+	L.ROTATION_HOW_aura = "leídas de su bufo"
+	L.ROTATION_HOW_cost = "calculadas por su coste de maná"
+	L.ROTATION_HOW_casts = "contadas por tus lanzamientos"
+	L.ROTATION_HOW_none = "aún no se pueden leer (sale sin la regla de las 2 cargas)"
 	L.OPT_DEBUFFS = "%s y %s en tu objetivo, con cargas y segundos, junto a su placa"
 	L.PROCS_NAME = "Clearcasting, Heating Up y Fingers of Frost"
 	L.PROCS_WATCHING = "%s: vigilando los hechizos %s."
@@ -492,6 +530,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 		"  /magegod bufos  - lo que el addon ve de tus bufos",
 		"  /magegod rayos  - probar los rayos del proc de Proyectiles Arcanos",
 		"  /magegod procs  - probar Clearcasting, Heating Up y Fingers of Frost",
+		"  /magegod rotacion  - cómo se lee cada paso de la rotación",
 		"  /magegod varita  - probar la barra de la varita",
 		"  /magegod traslacion  - probar el aviso de Traslación lista",
 		"  /magegod talentos  - cuándo baja el precio de reiniciar talentos",

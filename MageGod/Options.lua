@@ -830,6 +830,31 @@ local function Build()
 		function(v) pulse.alpha = v PulseChanged() end)
 	y = Swatch(page, y, L.OPT_PULSE_COLOR, pulse.color, PulseChanged)
 	y = Action(page, y, L.OPT_MISSILES_TEST, L.TRY, ns.PulseBlink)
+	-- The rotation, by priority: each step with its switch
+	local rotation = db.rotation
+	y = Section(page, y, L.ROTATION_NAME)
+	y = Check(page, y, L.OPT_ROTATION, function() return rotation.enabled end,
+		function(v) rotation.enabled = v ns.StyleRotation() end, SpellIcon(1326079, "Interface\\Icons\\Spell_Arcane_Blast"))
+	y = Slider(page, y, L.OPT_ROTATION_SIZE, 30, 100, 2, function() return rotation.size end,
+		function(v) rotation.size = v ns.StyleRotation() end)
+	for i, step in ipairs(ns.ROTATION_STEPS) do
+		local name = SpellName(step.ids[1]) or step.key
+		local text = name
+		if step.key == "missiles" then
+			text = format(L.ROTATION_STEP_MISSILES, name, SpellName(400589) or "Missile Barrage")
+		elseif step.key == "blast" then
+			text = format(L.ROTATION_STEP_BLAST, name, 2)
+		elseif step.key == "pyro" then
+			text = format(L.ROTATION_STEP_PYRO, name, 3, SpellName(400625) or "Heating Up")
+		end
+		y = Check(page, y, format(L.OPT_ROTATION_STEP, i, text), function() return rotation.steps[step.key] ~= false end,
+			function(v) rotation.steps[step.key] = v ns.StyleRotation() end, SpellIcon(step.ids[1]))
+	end
+	local rotationHint = Text(page, "GameFontHighlightSmall", MUTED)
+	rotationHint:SetPoint("TOPLEFT", 10, y - 6)
+	rotationHint:SetWidth(PAGE_WIDTH - 20)
+	rotationHint:SetText(L.ROTATION_HINT)
+	y = y - 56
 	y = Check(page, y, format(L.OPT_KICK, SpellName(2139) or "Counterspell"), function() return db.kick.enabled end,
 		function(v) db.kick.enabled = v ns.UpdateKick() end, SpellIcon(2139))
 	y = Check(page, y, format(L.OPT_DEBUFFS, SpellName(22959) or "Fire Vulnerability", SpellName(12579) or "Winter's Chill"),

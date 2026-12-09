@@ -278,7 +278,8 @@ function CreateFrame(kind, name, parent, template)
   function f:IsVisible() return self.shown end
   function f:SetChecked(v) self.checked = v and true or false end
   function f:GetChecked() return self.checked end
-  function f:GetFrameLevel() return 1 end
+  function f:GetFrameLevel() return self.level or 1 end
+  function f:SetFrameLevel(l) self.level = l end
   function f:GetParent() return self.parent end
   function f:SetPoint(...) self.point = { ... } end
   function f:GetPoint() local p = self.point return p[1], p[2], p[3], p[4], p[5] end
@@ -1261,7 +1262,8 @@ MEDIA = "Interface\\AddOns\\MageGod\\media\\"
 
 
 def boxes():
-    return [f for f in G.FRAMES.values() if f.kind == "AuraContainer"]
+    # The rotation's own containers (Rotation.lua) are tested apart
+    return [f for f in G.FRAMES.values() if f.kind == "AuraContainer" and not (f.slot and str(f.slot.key).startswith("MageGodRotation"))]
 
 
 def watched(b):
@@ -2232,6 +2234,107 @@ check(not c.enabled, "it can be turned off")
 db.debuffs.enabled = True
 ns.RefreshAll()
 know(11095, on=False)
+
+# ---------------------------------------------------------------- The rotation, by priority (Rotation.lua)
+lua.execute("""
+SPELLS[1326079] = "Arcane Wrath" SPELLS[400574] = "Arcane Blast" SPELLS[11366] = "Pyroblast"
+SPELLS[2136] = "Fire Blast" SPELLS[2948] = "Scorch"
+USABLE = {}
+C_Spell.IsSpellUsable = function(id) if USABLE[id] == nil then return true end return USABLE[id] end
+""")
+know(1326079, 5143, 400574, 11366, 2136, 2948, 400624, 400588)
+rot = ns.RotationState()
+steps = {s.key: s for s in rot.steps.values()}
+place = rot.place
+S.target = lua.table(hostile=True)
+G.Fire("PLAYER_TARGET_CHANGED")
+ns.StyleRotation()
+
+
+def on():
+    ns.UpdateRotation()
+    return [k for k in ("wrath", "blast", "fireBlast", "scorch") if steps[k].square and steps[k].square.shown]
+
+
+check(place.shown and on() == ["wrath", "blast", "fireBlast", "scorch"], "an enemy targeted: the icon, with all the steps the addon works out on")
+levels = [steps[k].layer.level for k in ("wrath", "missiles", "blast", "pyro", "fireBlast", "scorch")]
+check(levels == sorted(levels, reverse=True), "each step over the ones after it: " + str(levels))
+# Arcane Wrath on its own cooldown, Scorch not cooling: not ready
+G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=6)
+check("wrath" not in on() and db.rotation.cd.wrath == 6, "Arcane Wrath cooling down on its own: not shown, its cooldown noted")
+# The global cooldown: every spell cooling down. It keeps what it was
+G.COOLDOWNS[2948] = lua.table(isActive=True, duration=G.SECRET)
+G.COOLDOWNS[400574] = lua.table(isActive=True, duration=G.SECRET)
+G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=G.SECRET)
+check("wrath" not in on(), "during the global cooldown it stays as it was")
+G.COOLDOWNS[1326079] = None
+G.COOLDOWNS[2948] = None
+G.COOLDOWNS[400574] = None
+check("wrath" in on(), "back: shown again")
+# Cast it: during the global cooldown that follows, it isn't ready
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1326079)
+G.COOLDOWNS[2948] = lua.table(isActive=True, duration=G.SECRET)
+G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=G.SECRET)
+check("wrath" not in on(), "just cast: not shown, even with every spell cooling down")
+G.COOLDOWNS[2948] = None
+G.COOLDOWNS[1326079] = None
+# Not enough mana: out
+G.USABLE[2136] = False
+check("fireBlast" not in on(), "no mana for Fire Blast: not shown")
+G.USABLE[2136] = None
+# Arcane Blast's charges. Out of combat with none on, its base cost is noted
+G.MANA_COSTS[400574] = 20
+on()
+check(db.rotation.blastCost[400574] == 20 and rot.blast.how == "aura", "out of combat, no charges: its base cost noted")
+auras(Arcane_Blast=(10, 15, 400574))
+on()
+S.auraTimes["Arcane Blast"][4] = 2
+check("blast" in on(), "one charge on (its buff): still Arcane Blast")
+lua.execute('C_UnitAuras.GetAuraDataByIndex = (function(f) return function(u, i, filter) local a = f(u, i, filter) if a and a.name == "Arcane Blast" then a.applications = 2 end return a end end)(C_UnitAuras.GetAuraDataByIndex)')
+check("blast" not in on(), "two charges (its buff): no Arcane Blast, it saves the mana")
+auras()
+check("blast" in on(), "the buff gone: Arcane Blast again")
+# In a fight the buffs are secret: from its cost (each charge doubles it)
+S.secret = True
+G.MANA_COSTS[400574] = 40
+check("blast" in on() and rot.blast.how == "cost", "in a fight, cost twice the base: one charge, Arcane Blast")
+G.MANA_COSTS[400574] = 60
+check("blast" not in on(), "three times the base: two charges, no Arcane Blast")
+# Cost secret too: counted from the casts
+G.MANA_COSTS[400574] = None
+db.rotation.blastCost[400574] = None
+check("blast" in on() and rot.blast.how is None, "nothing to read: Arcane Blast shows, without the rule")
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 400574)
+check("blast" in on() and rot.blast.how == "casts", "one cast counted: Arcane Blast")
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 400574)
+check("blast" not in on(), "two casts: no Arcane Blast")
+S.now = S.now + 20
+check("blast" in on(), "their time over: Arcane Blast again")
+S.secret = False
+# The two the game draws: Missile Barrage and 3 charges of Heating Up
+rb = [f for f in G.FRAMES.values() if f.kind == "AuraContainer" and f.enabled and f.slot and str(f.slot.key).startswith("MageGodRotation")]
+keys = sorted(str(b.slot.key) for b in rb)
+check(keys == ["MageGodRotationmissiles", "MageGodRotationpyro"], "aura containers for the missiles and Pyroblast: " + str(keys))
+pyro = [b for b in rb if b.slot.key == "MageGodRotationpyro"][0]
+check(sorted(pyro.slot.options.candidateFilters.includeSpellIDs.keys()) == [400625], "Pyroblast's watches Heating Up")
+bar = pyro.button.appBar
+check(bar is not None and bar.options.minApplications == 3, "Pyroblast hangs from the bar shown from 3 charges")
+pyro.button.ApplyApplications(pyro.button, 2)
+check(not bar.bar.shown, "two charges: no Pyroblast")
+pyro.button.ApplyApplications(pyro.button, 3)
+check(bar.bar.shown, "three: Pyroblast")
+# A step turned off
+db.rotation.steps.scorch = False
+ns.StyleRotation()
+check("scorch" not in on(), "a step turned off: left out")
+db.rotation.steps.scorch = True
+ns.StyleRotation()
+G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", G.SECRET)
+G.SlashCmdList.MAGEGOD("rotation")
+S.target = None
+G.Fire("PLAYER_TARGET_CHANGED")
+check(not place.shown, "no enemy and no fight: hidden")
+know(1326079, 400574, 11366, 2136, 2948, 400624, on=False)
 
 # ---------------------------------------------------------------- Not a mage
 S["class"] = "WARRIOR"

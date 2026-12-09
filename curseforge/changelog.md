@@ -1,3 +1,8 @@
+# 1.7.0
+
+- **Rotation**: one icon with the spell to cast now, by priority: Arcane Wrath when it's ready, Arcane Missiles with Missile Barrage, Arcane Blast until it has 2 charges (to save mana), Pyroblast with 3 charges of Heating Up, Fire Blast, and Scorch to fill. It shows in a fight or with an enemy targeted, only for the spells you know and have the mana for. Each step can be turned off in the Procs tab, where you also set its size; move it with /magegod unlock. /magegod rotation says how each step is read.
+- Forever hides your buffs from addons in a fight: the missiles and Pyroblast steps are drawn by the game itself, and Arcane Blast's charges are worked out from its mana cost or your casts. If neither can be read, Arcane Blast shows without the 2-charge rule.
+
 # 1.6.6
 
 - **One gathering reminder, not two**: with FarmGod installed and its tracking reminder on, this addon leaves that reminder to FarmGod, so Find Herbs or Find Minerals is never asked for twice. Without FarmGod, or with its reminder off, it shows here as before.

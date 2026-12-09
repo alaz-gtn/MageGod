@@ -104,6 +104,14 @@ local defaults = {
 	},
 	-- Counterspell ready while your target casts
 	kick = { enabled = true },
+	-- The rotation: one icon with the spell to cast now, by your priorities (Rotation.lua)
+	rotation = {
+		enabled = true,
+		size = 52,
+		steps = {}, -- a step set to false is left out
+		cd = {}, -- each step's own cooldown, as the game last said it
+		blastCost = {}, -- Arcane Blast's cost with no charges, by rank
+	},
 	-- Fire Vulnerability and Winter's Chill on your target, beside its nameplate
 	debuffs = { enabled = true },
 	range = {
