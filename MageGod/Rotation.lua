@@ -48,6 +48,7 @@ end
 local GCD_REFS = { "scorch", "blast" }
 
 local NEXT_GAP = 4 -- between the icon and the next one
+local SWIPE_ALPHA = 0.8 -- the sweep's darkness
 local GLOW_MISSES = 3 -- the glow said otherwise this many times: it isn't trusted
 
 local db
@@ -260,6 +261,8 @@ local function Timer(frame, numbers)
 	if cooldown.SetDrawEdge then cooldown:SetDrawEdge(false) end
 	if cooldown.SetDrawBling then cooldown:SetDrawBling(false) end
 	if cooldown.SetHideCountdownNumbers then cooldown:SetHideCountdownNumbers(not numbers) end
+	-- Dark, so the wait shows: the game's is too faint over an icon
+	if cooldown.SetSwipeColor then cooldown:SetSwipeColor(0, 0, 0, SWIPE_ALPHA) end
 	return cooldown
 end
 
@@ -447,6 +450,8 @@ function ns.UpdateRotation()
 				on = charges == nil or charges < BLAST_CHARGES
 			end
 			s.square:SetShown(on and true or false)
+			-- In grey while the global cooldown runs (the game's own steps can't be touched in a fight)
+			s.square.icon:SetDesaturated(gcd == true)
 			s.on = on
 		else
 			s.on = false
@@ -491,6 +496,8 @@ function ns.UpdateNext(now, charges)
 		return
 	end
 	after.square.icon:SetTexture(ns.SpellIcon(nextStep.spell))
+	-- In grey while its own cooldown runs
+	after.square.icon:SetDesaturated(nextStep.cd ~= nil and not nextStep.on and true or false)
 	-- Its wait: its own cooldown, or the global one
 	Sweep(after.cooldown, nextStep.spell, nextStep.left, db.cd[nextStep.key] or nextStep.cd, now)
 	after:Show()

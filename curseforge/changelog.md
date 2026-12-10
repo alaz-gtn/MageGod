@@ -1,3 +1,7 @@
+# 1.7.3
+
+- **A clearer wait on the rotation**: the cooldown sweep is darker, and the icons turn grey while they wait (the global cooldown, or a cooldown of their own), back in colour when they're ready.
+
 # 1.7.2
 
 - **Cooldown sweeps on the rotation**: the big icon sweeps the global cooldown, whichever step it shows, and the next one, to its right, sweeps its own wait (its cooldown, or the global one) with the seconds left on it.

@@ -2267,10 +2267,12 @@ G.COOLDOWNS[2948] = lua.table(isActive=True, duration=G.SECRET)
 G.COOLDOWNS[400574] = lua.table(isActive=True, duration=G.SECRET)
 G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=G.SECRET)
 check("wrath" not in on(), "during the global cooldown it stays as it was")
+check(steps["scorch"].square.icon.desat is True, "during the global cooldown: in grey")
 G.COOLDOWNS[1326079] = None
 G.COOLDOWNS[2948] = None
 G.COOLDOWNS[400574] = None
 check("wrath" in on(), "back: shown again")
+check(not steps["scorch"].square.icon.desat, "and in colour after it")
 # Cast it: during the global cooldown that follows, it isn't ready
 G.Fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 1326079)
 G.COOLDOWNS[2948] = lua.table(isActive=True, duration=G.SECRET)
