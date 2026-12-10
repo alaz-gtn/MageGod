@@ -51,7 +51,8 @@ local NEXT_GAP = 4 -- between the icon and the next one
 local GLOW_MISSES = 3 -- the glow said otherwise this many times: it isn't trusted
 
 local db
-local place, spot, after
+local place, spot, after, sweep
+local GCD_SPELL = 61304 -- the global cooldown, as a spell
 local pending -- out of combat, build and fit it again
 local blast = { charges = 0 } -- Arcane Blast's charges: count, since (the first one), how (aura, cost, casts)
 
@@ -251,6 +252,38 @@ local function CastTime(spell)
 	return max((ms or 0) / 1000, 1.5)
 end
 
+-- A cooldown sweep over a frame: the game counts down what the addon may not read in a fight
+local function Timer(frame, numbers)
+	local ok, cooldown = pcall(CreateFrame, "Cooldown", nil, frame, "CooldownFrameTemplate")
+	if not ok or not cooldown then return end
+	cooldown:SetAllPoints(frame)
+	if cooldown.SetDrawEdge then cooldown:SetDrawEdge(false) end
+	if cooldown.SetDrawBling then cooldown:SetDrawBling(false) end
+	if cooldown.SetHideCountdownNumbers then cooldown:SetHideCountdownNumbers(not numbers) end
+	return cooldown
+end
+
+-- What a spell waits for: the game's timer (its cooldown, or the global one), else what the addon
+-- worked out (left of total), else nothing
+local function Sweep(cooldown, spell, left, total, now)
+	if not cooldown then return end
+	if cooldown.SetCooldownFromDurationObject and C_Spell.GetSpellCooldownDuration then
+		if pcall(function()
+			cooldown:SetCooldownFromDurationObject(C_Spell.GetSpellCooldownDuration(spell, false), true)
+		end) then return end
+	end
+	local info = C_Spell.GetSpellCooldown(spell)
+	local start = type(info) == "table" and not ns.IsSecret(info) and Plain(info.startTime) or nil
+	local duration = type(info) == "table" and not ns.IsSecret(info) and Plain(info.duration) or nil
+	if start and duration and duration > 0 then
+		cooldown:SetCooldown(start, duration)
+	elseif left and left > 0 and total and total > 0 then
+		cooldown:SetCooldown(now + left - total, total)
+	elseif cooldown.Clear then
+		cooldown:Clear()
+	end
+end
+
 -- The icon of one step: a square with a thin dark edge
 local function Square(parent, spell)
 	local frame = CreateFrame("Frame", nil, parent)
@@ -419,6 +452,8 @@ function ns.UpdateRotation()
 			s.on = false
 		end
 	end
+	-- Over whichever step shows: the global cooldown
+	Sweep(sweep.cooldown, GCD_SPELL, nil, nil, now)
 	ns.UpdateNext(now, charges)
 end
 
@@ -456,6 +491,8 @@ function ns.UpdateNext(now, charges)
 		return
 	end
 	after.square.icon:SetTexture(ns.SpellIcon(nextStep.spell))
+	-- Its wait: its own cooldown, or the global one
+	Sweep(after.cooldown, nextStep.spell, nextStep.left, db.cd[nextStep.key] or nextStep.cd, now)
 	after:Show()
 end
 
@@ -543,6 +580,13 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 		after:SetPoint("LEFT", place, "RIGHT", NEXT_GAP, 0)
 		after:SetSize(floor(db.size / 2 + 0.5), floor(db.size / 2 + 0.5))
 		after.square = Square(after, STEPS[3].ids[1])
+		after.cooldown = Timer(after.square, true)
+		-- The global cooldown over the icon, above every step's layer
+		sweep = CreateFrame("Frame", "MageGodRotationSweep", place)
+		sweep:SetAllPoints(place)
+		sweep:SetFrameStrata("MEDIUM")
+		sweep:SetFrameLevel(BASE_LEVEL + (#STEPS + 1) * GAP)
+		sweep.cooldown = Timer(sweep, false)
 		after:Hide()
 		ns.Movable(place, "rotation", DEFAULT_POINT, L.ROTATION_NAME)
 		table.insert(ns.refreshers, ns.StyleRotation)

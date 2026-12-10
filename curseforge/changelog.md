@@ -1,3 +1,7 @@
+# 1.7.2
+
+- **Cooldown sweeps on the rotation**: the big icon sweeps the global cooldown, whichever step it shows, and the next one, to its right, sweeps its own wait (its cooldown, or the global one) with the seconds left on it.
+
 # 1.7.1
 
 - **The next spell**: beside the rotation icon, half its size and to its right, the spell that comes after the one shown: what will be first once you've cast it (its cooldown starts, the proc is used, Arcane Blast gets one more charge), counting Arcane Wrath or Fire Blast if they're back by the time the cast ends. It can be turned off in the Procs tab.

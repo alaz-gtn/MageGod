@@ -2363,6 +2363,15 @@ S.secret = False
 auras()
 G.GLOWS[5143] = None
 G.COOLDOWNS[1326079] = None
+# The sweeps: the global cooldown over the icon, the next one's wait over it
+lua.execute("SWEEPS = {}")
+gsweep = G.NAMED["MageGodRotationSweep"]
+for name, cd in (("main", gsweep.cooldown), ("next", after.cooldown)):
+    lua.execute("local cd, name = ... cd.SetCooldownFromDurationObject = function(self, d, ...) SWEEPS[name] = d.spell end", cd, name)
+lua.execute("local f = C_Spell.GetSpellCooldownDuration C_Spell.GetSpellCooldownDuration = function(id, ...) local d = f(id, ...) d.spell = id return d end")
+on()
+check(gsweep.level > max(steps[k].layer.level for k in steps) and G.SWEEPS.main == 61304, "the global cooldown swept over every step's layer")
+check(G.SWEEPS.next == steps[ns.rotationNext].spell, "the next one sweeps its own wait: " + str(ns.rotationNext))
 db.rotation.next = False
 on()
 check(not after.shown, "the next one can be turned off")
