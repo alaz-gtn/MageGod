@@ -121,7 +121,7 @@ local L = {
 	ROTATION_STEP_MISSILES = "%s with %s",
 	ROTATION_STEP_BLAST = "%s until it has %d charges (saves mana)",
 	ROTATION_STEP_PYRO = "%s with %d charges of %s",
-	ROTATION_HINT = "It shows in a fight, or with an enemy targeted: the first step that's on, in this order, and beside it the one after. Arcane Wrath and Fire Blast when they're ready, all of them only with the mana for it. /magegod rotation says how each step is read.",
+	ROTATION_HINT = "It shows in a fight, or with an enemy targeted: the first step that's on, in this order, and beside it the one after. Fire Blast and Arcane Wrath when they're ready. In blue without the mana for it, in red out of range. /magegod rotation says how each step is read.",
 	ROTATION_OFF = "turned off",
 	ROTATION_UNKNOWN = "you don't know it",
 	ROTATION_WATCHING = "the game shows it with the buff (%s)",
@@ -389,7 +389,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.ROTATION_STEP_MISSILES = "%s con %s"
 	L.ROTATION_STEP_BLAST = "%s hasta tener %d cargas (ahorra maná)"
 	L.ROTATION_STEP_PYRO = "%s con %d cargas de %s"
-	L.ROTATION_HINT = "Sale en combate o con un enemigo seleccionado: el primer paso que toca, en este orden, y a su lado el siguiente. Arcane Wrath y Fire Blast cuando están listos, y todos solo si tienes el maná. /magegod rotacion dice cómo se lee cada paso."
+	L.ROTATION_HINT = "Sale en combate o con un enemigo seleccionado: el primer paso que toca, en este orden, y a su lado el siguiente. Fire Blast y Arcane Wrath cuando están listos. En azul si te falta el maná, en rojo fuera de rango. /magegod rotacion dice cómo se lee cada paso."
 	L.ROTATION_OFF = "apagado"
 	L.ROTATION_UNKNOWN = "no lo conoces"
 	L.ROTATION_WATCHING = "lo muestra el juego con el bufo (%s)"

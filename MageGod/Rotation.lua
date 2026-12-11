@@ -2,11 +2,11 @@ local _, ns = ...
 local L = ns.L
 
 -- The rotation: one icon with the spell to cast now, by your priorities (asked for on 9 Dec 2026):
--- 1. Arcane Wrath, whenever it's ready
--- 2. Arcane Missiles with Missile Barrage up
--- 3. Arcane Blast until it has 2 charges, so the mana lasts (each charge doubles its cost)
--- 4. Pyroblast with the 3 charges of Heating Up
--- 5. Fire Blast
+-- 1. Fire Blast, whenever it's ready (on top since 11 Dec 2026)
+-- 2. Arcane Wrath, whenever it's ready
+-- 3. Arcane Missiles with Missile Barrage up
+-- 4. Arcane Blast until it has 2 charges, so the mana lasts (each charge doubles its cost)
+-- 5. Pyroblast with the 3 charges of Heating Up
 -- 6. Scorch, to fill
 -- Each step is a layer and the higher one covers the ones under it: what shows is the first one on.
 -- In combat Forever hides your buffs from addons, so the two that hang on a buff (Missile Barrage,
@@ -29,13 +29,13 @@ local BLAST_CHARGES = 2 -- Arcane Blast up to this many charges
 local BLAST_SECONDS = 15 -- how long its charges last, until the addon sees them
 
 local STEPS = {
+	{ key = "fireBlast", ids = { 2136, 2137, 2138, 8412, 8413, 10197, 10199 }, cd = 8 }, -- Fire Blast
 	{ key = "wrath", ids = { 1326079, 1326080, 1326081, 1326082 }, cd = 6 }, -- Arcane Wrath (Forever)
 	{ key = "missiles", ids = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 25345 },
 		aura = { 400589, 401736, 467409 }, from = "missiles" }, -- with Missile Barrage
 	{ key = "blast", ids = { 400574, 1239696, 1239697, 1239699, 1239700 } }, -- Arcane Blast
 	{ key = "pyro", ids = { 11366, 12505, 12522, 12523, 12524, 12525, 12526, 18809 },
 		aura = { 400625 }, charges = 3, from = "heating" }, -- with 3 charges of Heating Up
-	{ key = "fireBlast", ids = { 2136, 2137, 2138, 8412, 8413, 10197, 10199 }, cd = 8 }, -- Fire Blast
 	{ key = "scorch", ids = { 2948, 8444, 8445, 8446, 10205, 10206, 10207 } }, -- Scorch
 }
 ns.ROTATION_STEPS = STEPS
@@ -87,6 +87,19 @@ local function Cooling(spell)
 	return active and true or false, info
 end
 
+-- Seconds left of the global cooldown, from the game's own timer for it; nil when it won't say.
+-- Only this greys the icons: the spells' own cooldowns look like it and greyed what you could cast
+local QUEUE = 0.4 -- this close to the end the game already takes the next spell
+local function GlobalLeft(now)
+	local info = C_Spell.GetSpellCooldown(GCD_SPELL)
+	if info == nil then return 0 end
+	if type(info) ~= "table" or ns.IsSecret(info) then return nil end
+	local start, duration = Plain(info.startTime), Plain(info.duration)
+	if start == nil or duration == nil then return nil end
+	if duration <= 0 then return 0 end
+	return max(start + duration - now, 0)
+end
+
 -- The global cooldown: true when a spell with no cooldown of its own is cooling down
 local function GlobalRunning()
 	for _, key in ipairs(GCD_REFS) do
@@ -114,7 +127,8 @@ local OUT_OF_RANGE = { 0.8, 0.1, 0.1 }
 
 local function OutOfRange(spell)
 	if not (C_Spell and C_Spell.IsSpellInRange) or not UnitExists("target") then return false end
-	local within = Plain(C_Spell.IsSpellInRange(spell, "target"))
+	-- By name, as your spellbook has it: the number can miss the reach your talents give it
+	local within = Plain(C_Spell.IsSpellInRange(ns.SpellName and ns.SpellName(spell) or spell, "target"))
 	return within == false or within == 0
 end
 
@@ -161,7 +175,7 @@ end
 local function BlastBuff()
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then return end
 	if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
-	local name = ns.SpellName(STEPS[3].ids[1])
+	local name = ns.SpellName(byKey.blast.ids[1])
 	if not name then return end
 	local found = 0
 	for _, filter in ipairs({ "HARMFUL", "HELPFUL" }) do
@@ -445,7 +459,7 @@ function ns.UpdateRotation()
 		spot:Show()
 		place:Show()
 		-- The next one's place too, with a sample
-		after.square.icon:SetTexture(ns.SpellIcon(STEPS[3].ids[1]))
+		after.square.icon:SetTexture(ns.SpellIcon(byKey.blast.ids[1]))
 		after:SetShown(db.next and true or false)
 		return
 	end
@@ -463,6 +477,8 @@ function ns.UpdateRotation()
 	if not show then return end
 	local now = GetTime()
 	local gcd = GlobalRunning()
+	local left = GlobalLeft(now)
+	local grey = left ~= nil and left > QUEUE
 	local charges
 	for _, s in ipairs(STEPS) do
 		if s.aura then
@@ -477,7 +493,7 @@ function ns.UpdateRotation()
 			end
 			s.square:SetShown(on and true or false)
 			-- In grey while the global cooldown runs (the game's own steps can't be touched in a fight)
-			s.square.icon:SetDesaturated(gcd == true)
+			s.square.icon:SetDesaturated(grey)
 			s.tint = on and Tint(s.square.icon, s.spell) or nil
 			s.on = on
 		else
@@ -614,7 +630,7 @@ events:SetScript("OnEvent", function(self, event, unit, _, spellID)
 		after = CreateFrame("Frame", "MageGodRotationNext", place)
 		after:SetPoint("LEFT", place, "RIGHT", NEXT_GAP, 0)
 		after:SetSize(floor(db.size / 2 + 0.5), floor(db.size / 2 + 0.5))
-		after.square = Square(after, STEPS[3].ids[1])
+		after.square = Square(after, byKey.blast.ids[1])
 		after.cooldown = Timer(after.square, true)
 		-- The global cooldown over the icon, above every step's layer
 		sweep = CreateFrame("Frame", "MageGodRotationSweep", place)

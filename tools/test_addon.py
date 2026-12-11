@@ -2257,7 +2257,7 @@ def on():
 
 
 check(place.shown and on() == ["wrath", "blast", "fireBlast", "scorch"], "an enemy targeted: the icon, with all the steps the addon works out on")
-levels = [steps[k].layer.level for k in ("wrath", "missiles", "blast", "pyro", "fireBlast", "scorch")]
+levels = [steps[k].layer.level for k in ("fireBlast", "wrath", "missiles", "blast", "pyro", "scorch")]
 check(levels == sorted(levels, reverse=True), "each step over the ones after it: " + str(levels))
 # Arcane Wrath on its own cooldown, Scorch not cooling: not ready
 G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=6)
@@ -2267,7 +2267,12 @@ G.COOLDOWNS[2948] = lua.table(isActive=True, duration=G.SECRET)
 G.COOLDOWNS[400574] = lua.table(isActive=True, duration=G.SECRET)
 G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=G.SECRET)
 check("wrath" not in on(), "during the global cooldown it stays as it was")
-check(steps["scorch"].square.icon.desat is True, "during the global cooldown: in grey")
+check(not steps["scorch"].square.icon.desat, "the global cooldown guessed from the spells: no grey (it greyed what you could cast)")
+G.COOLDOWNS[61304] = lua.table(isActive=True, duration=1.5, startTime=S.now - 0.2)
+check("scorch" in on() and steps["scorch"].square.icon.desat is True, "the game's own global cooldown, 1.3 s left: in grey")
+G.COOLDOWNS[61304] = lua.table(isActive=True, duration=1.5, startTime=S.now - 1.2)
+check("scorch" in on() and not steps["scorch"].square.icon.desat, "0.3 s left, the game already takes the next spell: in colour")
+G.COOLDOWNS[61304] = None
 G.COOLDOWNS[1326079] = None
 G.COOLDOWNS[2948] = None
 G.COOLDOWNS[400574] = None
@@ -2330,7 +2335,10 @@ after = G.NAMED["MageGodRotationNext"]
 check(G.rawequal(after.parent, place) and after.point[1] == "LEFT" and after.point[3] == "RIGHT", "the next one, to its right")
 check(after.width == db.rotation.size // 2, "half its size: " + str(after.width))
 on()
-check(ns.rotationNext == "blast" and after.shown, "Arcane Wrath now: Arcane Blast next")
+check(steps["fireBlast"].on and ns.rotationNext == "wrath" and after.shown, "Fire Blast ready: first, Arcane Wrath next")
+G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 1)
+on()
+check(ns.rotationNext == "blast" and after.shown, "Fire Blast cooling, Arcane Wrath now: Arcane Blast next")
 G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=6, startTime=S.now)
 on()
 check(ns.rotationNext == "blast", "Arcane Blast now, no charges: Arcane Blast again next")
@@ -2338,14 +2346,14 @@ auras(Arcane_Blast=(10, 15, 400574))
 S.auraTimes["Arcane Blast"][4] = 1
 lua.execute('BLAST_ONE = true')
 lua.execute('C_UnitAuras.GetAuraDataByIndex = (function(f) return function(u, i, filter) local a = f(u, i, filter) if BLAST_ONE and a and a.name == "Arcane Blast" then a.applications = 1 end return a end end)(C_UnitAuras.GetAuraDataByIndex)')
-check("blast" in on() and ns.rotationNext == "fireBlast", "one charge: Arcane Blast now, then Fire Blast")
 G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 7)
-check("fireBlast" not in on() and ns.rotationNext == "fireBlast", "Fire Blast back within the cast: it's still next")
+check("blast" in on() and "fireBlast" not in on() and ns.rotationNext == "fireBlast",
+      "one charge, Fire Blast back within the cast: Arcane Blast now, then Fire Blast")
 G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 2)
 check("fireBlast" not in on() and ns.rotationNext == "scorch", "Fire Blast far off: Scorch next")
 lua.execute('BLAST_ONE = false')
 auras()
-G.COOLDOWNS[2136] = None
+G.COOLDOWNS[2136] = lua.table(isActive=True, duration=8, startTime=S.now - 1)
 # Missile Barrage: out of combat from its buff, and its glow learned
 lua.execute("GLOWS = {} C_SpellActivationOverlay = { IsSpellOverlayed = function(id) return GLOWS[id] or false end }")
 G.GLOWS[5143] = True
@@ -2365,6 +2373,7 @@ S.secret = False
 auras()
 G.GLOWS[5143] = None
 G.COOLDOWNS[1326079] = None
+G.COOLDOWNS[2136] = None
 # The sweeps: the global cooldown over the icon, the next one's wait over it
 lua.execute("SWEEPS = {}")
 gsweep = G.NAMED["MageGodRotationSweep"]
@@ -2384,7 +2393,7 @@ check(after.shown, "and on again")
 lua.execute("""
 ROT_RANGE, RANGE_ANSWER = C_Spell.IsSpellInRange, nil
 C_Spell.IsSpellUsable = function(id) if NO_MANA_FOR == id then return false, true end return true, false end
-C_Spell.IsSpellInRange = function(spell, unit) if spell == 2948 then return RANGE_ANSWER end return ROT_RANGE(spell, unit) end
+C_Spell.IsSpellInRange = function(spell, unit) if spell == 2948 or spell == "Scorch" then return RANGE_ANSWER end return ROT_RANGE(spell, unit) end
 """)
 
 
