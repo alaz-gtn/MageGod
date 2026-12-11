@@ -2380,6 +2380,32 @@ check(not after.shown, "the next one can be turned off")
 db.rotation.next = True
 on()
 check(after.shown, "and on again")
+# The game's colours: blue without the mana (and it keeps its place), red out of range, none when secret
+lua.execute("""
+ROT_RANGE, RANGE_ANSWER = C_Spell.IsSpellInRange, nil
+C_Spell.IsSpellUsable = function(id) if NO_MANA_FOR == id then return false, true end return true, false end
+C_Spell.IsSpellInRange = function(spell, unit) if spell == 2948 then return RANGE_ANSWER end return ROT_RANGE(spell, unit) end
+""")
+
+
+def tint(sq):
+    return tuple(round(sq.icon.color[i], 2) for i in (1, 2, 3))
+
+
+G.NO_MANA_FOR = 2948
+check("scorch" in on() and steps["scorch"].tint == "mana" and tint(steps["scorch"].square) == (0.5, 0.5, 1),
+      "Scorch without the mana: still there, in blue")
+G.NO_MANA_FOR = None
+G.RANGE_ANSWER = False
+check("scorch" in on() and steps["scorch"].tint == "range" and tint(steps["scorch"].square) == (0.8, 0.1, 0.1),
+      "Scorch out of range: in red")
+G.RANGE_ANSWER = G.SECRET
+check("scorch" in on() and steps["scorch"].tint is None, "the range secret: no colour")
+check(tint(steps["scorch"].square) == (1, 1, 1), "and its own colours back")
+G.RANGE_ANSWER = True
+on()
+check(ns.rotationNextTint is None, "the next one in range and with mana: no colour")
+lua.execute("C_Spell.IsSpellInRange = ROT_RANGE C_Spell.IsSpellUsable = function(id) if USABLE[id] == nil then return true end return USABLE[id] end")
 # A step turned off
 db.rotation.steps.scorch = False
 ns.StyleRotation()

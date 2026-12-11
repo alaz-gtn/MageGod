@@ -1,3 +1,7 @@
+# 1.7.6
+
+- **Rotation icons in the game's colours**: blue when you lack the mana for that spell (it now keeps its place instead of being skipped), red when your target is out of its range. Both the main icon and the next one. When the game keeps the range secret in a fight, no red.
+
 # 1.7.5
 
 - **Fixed**: Alaindia, the reagent vendor in Darnassus, was marked on the map in the Temple of the Moon; she stands by the bank.

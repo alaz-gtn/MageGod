@@ -98,11 +98,33 @@ local function GlobalRunning()
 	end
 end
 
--- Enough mana? Only a clear no hides it
+-- Enough mana? Only a clear no leaves it out, unless all it lacks is mana: then it stays, in blue
 local function Usable(spell)
-	if not (C_Spell and C_Spell.IsSpellUsable) then return true end
-	local usable = C_Spell.IsSpellUsable(spell)
-	return Plain(usable) ~= false
+	if not (C_Spell and C_Spell.IsSpellUsable) then return true, false end
+	local usable, noMana = C_Spell.IsSpellUsable(spell)
+	usable, noMana = Plain(usable), Plain(noMana)
+	if usable == false and noMana == true then return true, true end
+	return usable ~= false, false
+end
+
+-- The colours of the game's action buttons: blue without the mana, red out of range (nothing when
+-- the game keeps the range secret)
+local NO_MANA = { 0.5, 0.5, 1 }
+local OUT_OF_RANGE = { 0.8, 0.1, 0.1 }
+
+local function OutOfRange(spell)
+	if not (C_Spell and C_Spell.IsSpellInRange) or not UnitExists("target") then return false end
+	local within = Plain(C_Spell.IsSpellInRange(spell, "target"))
+	return within == false or within == 0
+end
+
+-- Colours an icon for its spell: "mana", "range" or nil
+local function Tint(icon, spell)
+	local _, noMana = Usable(spell)
+	local why = noMana and "mana" or (OutOfRange(spell) and "range") or nil
+	local c = why == "mana" and NO_MANA or why == "range" and OUT_OF_RANGE or nil
+	if c then icon:SetVertexColor(c[1], c[2], c[3]) else icon:SetVertexColor(1, 1, 1) end
+	return why
 end
 
 -- A spell with a cooldown (Arcane Wrath, Fire Blast): ready? While the global cooldown runs every
@@ -456,6 +478,7 @@ function ns.UpdateRotation()
 			s.square:SetShown(on and true or false)
 			-- In grey while the global cooldown runs (the game's own steps can't be touched in a fight)
 			s.square.icon:SetDesaturated(gcd == true)
+			s.tint = on and Tint(s.square.icon, s.spell) or nil
 			s.on = on
 		else
 			s.on = false
@@ -502,6 +525,7 @@ function ns.UpdateNext(now, charges)
 	after.square.icon:SetTexture(ns.SpellIcon(nextStep.spell))
 	-- In grey while its own cooldown runs
 	after.square.icon:SetDesaturated(nextStep.cd ~= nil and not nextStep.on and true or false)
+	ns.rotationNextTint = Tint(after.square.icon, nextStep.spell)
 	-- Its wait: its own cooldown, or the global one
 	Sweep(after.cooldown, nextStep.spell, nextStep.left, db.cd[nextStep.key] or nextStep.cd, now)
 	after:Show()
