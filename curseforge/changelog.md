@@ -1,3 +1,7 @@
+# 1.7.5
+
+- **Fixed**: Alaindia, the reagent vendor in Darnassus, was marked on the map in the Temple of the Moon; she stands by the bank.
+
 # 1.7.4
 
 - **Fixed**: the rotation could show Arcane Blast or Scorch with Missile Barrage up (or Pyroblast with 3 charges of Heating Up). Those two steps are drawn by the game and can only be shown out of combat; they were only shown with a target, so a fight started without one left them out until it ended. They now stay out whenever the rotation is on.
