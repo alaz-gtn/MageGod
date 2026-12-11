@@ -2391,6 +2391,14 @@ G.SlashCmdList.MAGEGOD("rotation")
 S.target = None
 G.Fire("PLAYER_TARGET_CHANGED")
 check(not place.shown, "no enemy and no fight: hidden")
+# A fight started with no target: the game's steps must be out already (they can't be shown in it)
+check(steps["missiles"].layer.shown and steps["pyro"].layer.shown, "no target out of combat: the game's steps still out")
+S.combat = True
+G.Fire("PLAYER_REGEN_DISABLED")
+ns.UpdateRotation()
+check(place.shown and steps["missiles"].layer.shown, "a fight without a target first: Missile Barrage can still show, over the rest")
+S.combat = False
+G.Fire("PLAYER_REGEN_ENABLED")
 know(1326079, 400574, 11366, 2136, 2948, 400624, on=False)
 
 # ---------------------------------------------------------------- Not a mage

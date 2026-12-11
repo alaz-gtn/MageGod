@@ -429,9 +429,13 @@ function ns.UpdateRotation()
 	end
 	spot:Hide()
 	place:SetShown(show)
+	-- The game's steps stay out whenever the rotation is on: they can only be shown out of combat, and
+	-- shown only with a target they missed every fight started without one (1.7.3: Missile Barrage up,
+	-- Arcane Blast on top). They draw nothing until their buff is up
 	if not InCombatLockdown() then
+		local keep = db.enabled and ns.IsMage() and true or false
 		for _, s in ipairs(STEPS) do
-			if s.aura and s.layer then s.layer:SetShown(show) end
+			if s.aura and s.layer then s.layer:SetShown(keep) end
 		end
 	end
 	if not show then return end
