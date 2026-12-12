@@ -43,6 +43,8 @@ local ASKING = {
 local OFFERING = {
 	"%f[%a]wts%f[%A]", "%f[%a]sell%a*", "%f[%a]lfw%f[%A]", "%f[%a]vendo%f[%A]", "%f[%a]ofrezco%f[%A]",
 	"%f[%a]offering%f[%A]",
+	-- Asking for it free: not worth it (12 Dec 2026: "si dice free no invitamos")
+	"%f[%a]free%f[%A]", "%f[%a]gratis%f[%A]",
 }
 local PORTAL_WORDS = { "%f[%a]portal%a*", "%f[%a]port%f[%A]", "%f[%a]ports%f[%A]" }
 local WATER_WORDS = { "%f[%a]waters?%f[%A]", "%f[%a]agua%f[%A]" }

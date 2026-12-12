@@ -1,3 +1,7 @@
+# 1.7.12
+
+- **No invites for free ones**: a request that says "free" or "gratis" ("LF mage water / free") no longer invites.
+
 # 1.7.11
 
 - **More ways of asking**: the invites now also take requests written out, "WANT TO BUY PORTAL TO DARNASSUS", "can someone port me", "buying water", "pls", "alguien", "quiero"... (only "WTB" and "LF" counted). Sellers are still left out.

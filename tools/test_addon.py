@@ -2482,6 +2482,7 @@ for text, want in (("LF portal to SW", "portal"), ("LFM mage water pls", "water"
                    ("WANT TO BUY PORTAL TO DARNASSUS", "portal"), ("can someone port me to SW", "portal"),
                    ("buying water", "water"), ("alguien me da agua?", "water"), ("portal to IF pls", "portal"),
                    ("WTS portal, want one?", None), ("selling portals, buy now", None),
+                   ("LF Mage water lvl 55 / free", None), ("LF portal to SW free pls", None), ("busco agua gratis", None),
                    ("portal to IF", None), ("mage water", None), ("WTS portals, anyone?", None), ("LFW portals to all cities", None),
                    ("vendo agua, busco grupo", None), ("selling water lf buyers", None), ("LF healer for DM", None),
                    ("LFG import export", None), (G.SECRET, None)):
