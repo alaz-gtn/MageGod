@@ -1,3 +1,7 @@
+# 1.7.18
+
+- **Mage services** is now a tab of its own in the options window, with all the autoinvite's options.
+
 # 1.7.17
 
 - The autoinvite's options (Trade, the invites window, the whisper and where you are) have their own section, **Mage services**, in the Buffs tab.

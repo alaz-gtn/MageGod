@@ -1209,7 +1209,7 @@ S.combat = False
 # ---------------------------------------------------------------- Options
 win, pages = ns.OptionsWindow()
 page = {p.key: p for p in pages.values()}
-check(set(page.keys()) == {"buffs", "range", "procs", "threat"}, f"pages: {list(page.keys())}")
+check(set(page.keys()) == {"buffs", "services", "range", "procs", "threat"}, f"pages: {list(page.keys())}")
 ns.ShowOptionsPage("buffs")
 controls = {c.setting: c for c in page["buffs"].controls.values()}
 armor = controls[L.OPT_ARMOR_CHOICE]

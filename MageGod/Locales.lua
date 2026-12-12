@@ -77,6 +77,7 @@ local L = {
 	-- Options
 	TAB_BUFFS = "Reminders",
 	TAB_RANGE = "Range",
+	TAB_SERVICES = "Mage services",
 	TAB_THREAT = "Aggro",
 	TAB_PROCS = "Procs",
 	-- Talent reset price, under the class trainer's window
@@ -371,6 +372,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 
 	L.TAB_BUFFS = "Recordatorios"
 	L.TAB_RANGE = "Distancia"
+	L.TAB_SERVICES = "Servicios"
 	L.TAB_THREAT = "Agro"
 	L.TAB_PROCS = "Procs"
 	L.SEC_RESPEC = "Instructor de clase"

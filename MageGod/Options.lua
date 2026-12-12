@@ -615,24 +615,6 @@ local function Build()
 		function(v) db.groupNeeds.enabled = v ns.UpdateGroupNeeds() end)
 	y = Check(page, y, ns.GROUP_NEEDS_TEXT.OPT_ANYWHERE, function() return db.groupNeeds.anywhere end,
 		function(v) db.groupNeeds.anywhere = v ns.UpdateGroupNeeds() end)
-	y = Section(page, y, L.SEC_SERVICES)
-	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
-		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
-	y = Check(page, y, L.OPT_INVITE_TRADE, function() return db.invite.trade end, function(v) db.invite.trade = v end)
-	y = Check(page, y, L.OPT_INVITE_WINDOW, function() return db.invite.window end, function(v) db.invite.window = v end)
-	y = Check(page, y, L.OPT_INVITE_WHISPER, function() return db.invite.whisper end, function(v) db.invite.whisper = v end)
-	y = Entry(page, y, L.OPT_INVITE_WHISPER_TEXT, function()
-		local text = db.invite.whisperText
-		return (text and text ~= "") and text or L.INVITE_WHISPER_DEFAULT
-	end, function(v)
-		db.invite.whisperText = (v == L.INVITE_WHISPER_DEFAULT) and "" or v
-	end)
-	y = Entry(page, y, L.OPT_INVITE_WHERE, function() return db.invite.where end, function(v) db.invite.where = strtrim(v) end)
-	local inviteHint = Text(page, "GameFontHighlightSmall", MUTED)
-	inviteHint:SetPoint("TOPLEFT", 34, y - 2)
-	inviteHint:SetWidth(PAGE_WIDTH - 44)
-	inviteHint:SetText(L.INVITE_HINT)
-	y = y - (inviteHint:GetStringHeight() or 36) - 10
 	y = Section(page, y, L.SEC_REAGENTS)
 	y = Check(page, y, format(L.OPT_REAGENTS, SpellName(1225503) or "Reagent Economy"),
 		function() return db.reagents.enabled end, function(v) db.reagents.enabled = v ns.RefreshReagents() Buffs() end,
@@ -736,6 +718,27 @@ local function Build()
 	manaHint:SetWidth(PAGE_WIDTH - 20)
 	manaHint:SetText(L.MANA_HINT)
 	Done(page, y - 44)
+
+	page, y = NewPage("services", L.TAB_SERVICES, SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
+	y = Section(page, y, L.SEC_SERVICES)
+	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
+		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
+	y = Check(page, y, L.OPT_INVITE_TRADE, function() return db.invite.trade end, function(v) db.invite.trade = v end)
+	y = Check(page, y, L.OPT_INVITE_WINDOW, function() return db.invite.window end, function(v) db.invite.window = v end)
+	y = Check(page, y, L.OPT_INVITE_WHISPER, function() return db.invite.whisper end, function(v) db.invite.whisper = v end)
+	y = Entry(page, y, L.OPT_INVITE_WHISPER_TEXT, function()
+		local text = db.invite.whisperText
+		return (text and text ~= "") and text or L.INVITE_WHISPER_DEFAULT
+	end, function(v)
+		db.invite.whisperText = (v == L.INVITE_WHISPER_DEFAULT) and "" or v
+	end)
+	y = Entry(page, y, L.OPT_INVITE_WHERE, function() return db.invite.where end, function(v) db.invite.where = strtrim(v) end)
+	local inviteHint = Text(page, "GameFontHighlightSmall", MUTED)
+	inviteHint:SetPoint("TOPLEFT", 34, y - 2)
+	inviteHint:SetWidth(PAGE_WIDTH - 44)
+	inviteHint:SetText(L.INVITE_HINT)
+	y = y - (inviteHint:GetStringHeight() or 36) - 10
+	Done(page, y - 30)
 
 	-- Range
 	local range = db.range
