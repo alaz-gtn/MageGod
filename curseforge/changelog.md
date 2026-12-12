@@ -1,3 +1,7 @@
+# 1.7.15
+
+- **"Already in a group"**: when the game answers that the player is in a group already (another mage got there first), the invites window marks them "in another group", and the whisper, if on, isn't sent: it now waits a moment for that answer.
+
 # 1.7.14
 
 - **A whisper with each invite** (off by default; Buffs tab): other mages invite just as fast, so a word helps them pick yours: "Got portal: Darnassus for you! I've invited you, accept and it's yours." The text is yours to change; %s puts in what they asked for. It shows in the invites window too.

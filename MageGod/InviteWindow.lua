@@ -58,8 +58,8 @@ local function Paint()
 		if e then
 			row.name:SetText(e.short)
 			row.wants:SetText(e.wants .. "  ·  " .. Ago(e.at))
-			row.state:SetText(e.joined and L.INVITE_JOINED or L.INVITE_WAITING)
-			row.state:SetTextColor(unpack(e.joined and JOINED or WAITING))
+			row.state:SetText(e.joined and L.INVITE_JOINED or e.taken and L.INVITE_TAKEN or L.INVITE_WAITING)
+			row.state:SetTextColor(unpack(e.joined and JOINED or e.taken and MUTED or WAITING))
 			row.mark:SetShown(e == picked)
 		end
 	end
@@ -212,12 +212,20 @@ function ns.InviteRecord(name, short, wantsText, said)
 	else
 		e = { name = name, short = short, lines = {} }
 	end
-	e.wants, e.said, e.at, e.joined = wantsText, said, GetTime(), false
+	e.wants, e.said, e.at, e.joined, e.taken = wantsText, said, GetTime(), false, false
 	table.insert(log, 1, e)
 	while #log > KEEP do table.remove(log) end
 	if not window then Build() end
 	picked = e
 	if ns.db.invite.window then window:Show() end
+	Paint()
+end
+
+-- The game said they're in a group already: another mage was quicker
+function ns.InviteTaken(name)
+	local e = Find(name) or Find(Ambiguate and Ambiguate(name, "none") or name)
+	if not e then return end
+	e.taken = true
 	Paint()
 end
 
@@ -229,6 +237,7 @@ local function Roster()
 		local joined = inside == true
 		if joined ~= e.joined then
 			e.joined = joined
+			if joined then e.taken = false end
 			changed = true
 		end
 	end

@@ -129,6 +129,7 @@ local L = {
 	INVITE_AGO = "%d min ago",
 	INVITE_JOINED = "in your group",
 	INVITE_WAITING = "invited",
+	INVITE_TAKEN = "in another group",
 	INVITE_SAID = "Said: \"%s\"",
 	INVITE_ME = "You: %s",
 	INVITE_THEM = "%s: %s",
@@ -418,6 +419,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.INVITE_AGO = "hace %d min"
 	L.INVITE_JOINED = "en tu grupo"
 	L.INVITE_WAITING = "invitado"
+	L.INVITE_TAKEN = "en otro grupo"
 	L.INVITE_SAID = "Dijo: \"%s\""
 	L.INVITE_ME = "Tú: %s"
 	L.INVITE_THEM = "%s: %s"

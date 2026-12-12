@@ -2562,14 +2562,26 @@ say("LF water", "Max-Realm")
 check(len(G.WHISPERS) == before, "no whisper unless turned on")
 db.invite.whisper = True
 say("LF portal to SW", "Ned-Realm")
+check(len(G.WHISPERS) == before, "the whisper waits a moment for the game's answer")
+G.RunTimers()
 w = G.WHISPERS[len(G.WHISPERS)]
 check(len(G.WHISPERS) == before + 1 and w[2] == "WHISPER" and w[3] == "Ned-Realm"
       and w[1] == L.INVITE_WHISPER_DEFAULT.replace("%s", ilog[1].wants[0].lower() + ilog[1].wants[1:]), f"on: the invite and a whisper: {w[1]}")
+G.RunTimers()
+w = G.WHISPERS[len(G.WHISPERS)]
 db.invite.whisperText = "Portal 100%% safe: %s, accept!"
 say("need water", "Oz-Realm")
+G.RunTimers()
 w = G.WHISPERS[len(G.WHISPERS)]
 check(w[1] == "Portal 100%% safe: " + L.INVITE_WANTS_WATER[0].lower() + L.INVITE_WANTS_WATER[1:] + ", accept!",
       f"your own text, what they asked put in: {w[1]}")
+# Another mage was quicker: no whisper, and the window says so
+before = len(G.WHISPERS)
+say("WTB sw portal", "Pat-Realm")
+G.Fire("CHAT_MSG_SYSTEM", "Pat-Realm is already in a group.")
+G.RunTimers()
+check(len(G.WHISPERS) == before and ilog[1].short == "Pat-Realm" and ilog[1].taken,
+      "already in a group: no whisper, and marked in the window")
 db.invite.whisper, db.invite.whisperText = False, ""
 check(say("need water", "Mago")[0] is None and say("need water", "Mago-Realm")[0] is None, "your own message: nothing")
 G.PARTY["Cid-Realm"] = True

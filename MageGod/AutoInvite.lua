@@ -147,6 +147,16 @@ function ns.InviteAgain(name)
 	Invite(name)
 end
 
+-- "X is already in a group.": another mage got there first. Who it says, or nil
+local WHISPER_WAIT = 0.8 -- the whisper waits this long for that answer
+local taken = {} -- by short name: when the game said they were in a group already
+local function AlreadyGrouped(text)
+	if type(text) ~= "string" or ns.IsSecret(text) then return nil end
+	local pattern = "^" .. (ERR_ALREADY_IN_GROUP_S or "%s is already in a group.")
+		:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0"):gsub("%%s", "(.+)") .. "$"
+	return text:match(pattern)
+end
+
 local function OnChat(event, text, sender, channel)
 	if not (db and db.enabled and ns.IsMage()) then return end
 	if not ns.InviteNearby(event, channel) then return end
@@ -171,7 +181,13 @@ local function OnChat(event, text, sender, channel)
 		ns.InviteRecord(sender, short, Wants(asks, cities), said)
 	end
 	if db.whisper and SendChatMessage then
-		pcall(SendChatMessage, ns.InviteWhisperText(Wants(asks, cities)), "WHISPER", nil, sender)
+		-- A moment later, and only if the game didn't answer they're in a group already
+		local message = ns.InviteWhisperText(Wants(asks, cities))
+		taken[short] = nil
+		C_Timer.After(WHISPER_WAIT, function()
+			if taken[short] then return end
+			pcall(SendChatMessage, message, "WHISPER", nil, sender)
+		end)
 	end
 end
 
@@ -181,6 +197,16 @@ events:SetScript("OnEvent", function(self, event, text, sender, _, channel)
 	if event == "PLAYER_LOGIN" then
 		db = ns.db.invite
 		for _, chat in ipairs(CHATS) do pcall(self.RegisterEvent, self, chat) end
+		pcall(self.RegisterEvent, self, "CHAT_MSG_SYSTEM")
+		return
+	end
+	if event == "CHAT_MSG_SYSTEM" then
+		local who = AlreadyGrouped(text)
+		if who then
+			taken[who] = true
+			taken[Ambiguate and Ambiguate(who, "none") or who] = true
+			if ns.InviteTaken then ns.InviteTaken(who) end
+		end
 		return
 	end
 	OnChat(event, text, sender, channel)
