@@ -591,6 +591,7 @@ local function Build()
 		function(v) db.groupNeeds.anywhere = v ns.UpdateGroupNeeds() end)
 	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
 		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
+	y = Check(page, y, L.OPT_INVITE_WINDOW, function() return db.invite.window end, function(v) db.invite.window = v end)
 	local inviteHint = Text(page, "GameFontHighlightSmall", MUTED)
 	inviteHint:SetPoint("TOPLEFT", 34, y - 2)
 	inviteHint:SetWidth(PAGE_WIDTH - 44)

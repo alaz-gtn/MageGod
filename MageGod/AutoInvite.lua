@@ -122,6 +122,22 @@ function ns.InviteNearby(event, channel)
 	return false
 end
 
+-- What they asked for, in words: the portals to the cities they named, any portal, or water
+local function Wants(asks, cities)
+	if asks == "water" then return L.INVITE_WANTS_WATER end
+	local names = {}
+	for _, id in ipairs(cities or {}) do
+		names[#names + 1] = ns.SpellName(id) or tostring(id)
+	end
+	if #names == 0 then return L.INVITE_WANTS_PORTAL end
+	return table.concat(names, " / ")
+end
+
+-- The window's button: invite them again (the first one may have run out)
+function ns.InviteAgain(name)
+	Invite(name)
+end
+
 local function OnChat(event, text, sender, channel)
 	if not (db and db.enabled and ns.IsMage()) then return end
 	if not ns.InviteNearby(event, channel) then return end
@@ -141,6 +157,10 @@ local function OnChat(event, text, sender, channel)
 	lastInvite[sender] = now
 	Invite(sender)
 	ns.Print(format(asks == "portal" and L.INVITED_PORTAL or L.INVITED_WATER, short))
+	if ns.InviteRecord then
+		local said = type(text) == "string" and text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1") or ""
+		ns.InviteRecord(sender, short, Wants(asks, cities), said)
+	end
 end
 
 local events = CreateFrame("Frame")

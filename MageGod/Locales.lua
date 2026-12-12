@@ -120,6 +120,18 @@ local L = {
 	INVITE_HINT = "Only when they ask (LF, LFM, need, WTB...): \"portal\" or \"mage water\" alone, or anyone selling (WTS, LFW), doesn't. Only someone where you are: said or yelled near you, or in your zone's General (not Trade, whispers or the guild). Not in dungeons, nor with your group full or led by someone else; a portal only if you know the one to the city they name.",
 	INVITED_PORTAL = "invited %s: they're after a portal.",
 	INVITED_WATER = "invited %s: they're after mage water.",
+	OPT_INVITE_WINDOW = "Open the invites window with each one (/magegod invites)",
+	INVITE_TITLE = "MageGod - Invites",
+	INVITE_NOW = "just now",
+	INVITE_AGO = "%d min ago",
+	INVITE_JOINED = "in your group",
+	INVITE_WAITING = "invited",
+	INVITE_SAID = "Said: \"%s\"",
+	INVITE_ME = "You: %s",
+	INVITE_THEM = "%s: %s",
+	INVITE_AGAIN = "Invite again",
+	INVITE_WANTS_PORTAL = "A portal",
+	INVITE_WANTS_WATER = "Mage water",
 	OPT_ROTATION_SIZE = "Icon size",
 	OPT_ROTATION_STEP = "%d. %s",
 	ROTATION_STEP_MISSILES = "%s with %s",
@@ -277,6 +289,7 @@ local L = {
 		"  /magegod lightning  - try the Missile Barrage lightning",
 		"  /magegod procs  - try Clearcasting, Heating Up and Fingers of Frost",
 		"  /magegod rotation  - how each step of the rotation is read",
+		"  /magegod invites  - the players the invites brought, what each asked for, and a chat with them",
 		"  /magegod wand  - try the wand's swing timer",
 		"  /magegod blink  - try the pulse for Blink ready",
 		"  /magegod respec  - when the talent reset price drops",
@@ -393,6 +406,18 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.INVITE_HINT = "Solo si lo pide (LF, LFM, need, WTB, busco...): \"portal\" o \"mage water\" a secas, o quien vende (WTS, LFW), no. Solo a quien está donde tú: lo dicho o gritado cerca, o el General de tu zona (no Comercio, susurros ni hermandad). Ni en mazmorras, ni con el grupo lleno o si no eres el líder; un portal solo si conoces el de la ciudad que pide."
 	L.INVITED_PORTAL = "invitado %s: busca un portal."
 	L.INVITED_WATER = "invitado %s: busca agua de mago."
+	L.OPT_INVITE_WINDOW = "Abrir la ventana de invitados con cada uno (/magegod invitados)"
+	L.INVITE_TITLE = "MageGod - Invitados"
+	L.INVITE_NOW = "ahora"
+	L.INVITE_AGO = "hace %d min"
+	L.INVITE_JOINED = "en tu grupo"
+	L.INVITE_WAITING = "invitado"
+	L.INVITE_SAID = "Dijo: \"%s\""
+	L.INVITE_ME = "Tú: %s"
+	L.INVITE_THEM = "%s: %s"
+	L.INVITE_AGAIN = "Invitar otra vez"
+	L.INVITE_WANTS_PORTAL = "Un portal"
+	L.INVITE_WANTS_WATER = "Agua de mago"
 	L.OPT_ROTATION_SIZE = "Tamaño del icono"
 	L.ROTATION_STEP_MISSILES = "%s con %s"
 	L.ROTATION_STEP_BLAST = "%s hasta tener %d cargas (ahorra maná)"
@@ -547,6 +572,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 		"  /magegod rayos  - probar los rayos del proc de Proyectiles Arcanos",
 		"  /magegod procs  - probar Clearcasting, Heating Up y Fingers of Frost",
 		"  /magegod rotacion  - cómo se lee cada paso de la rotación",
+		"  /magegod invitados  - a quién invitó el autoinvite, qué pidió cada uno y un chat con él",
 		"  /magegod varita  - probar la barra de la varita",
 		"  /magegod traslacion  - probar el aviso de Traslación lista",
 		"  /magegod talentos  - cuándo baja el precio de reiniciar talentos",

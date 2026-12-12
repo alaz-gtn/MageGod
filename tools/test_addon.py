@@ -2494,6 +2494,9 @@ INVITE_SAVED = { C_PartyInfo = C_PartyInfo, members = GetNumGroupMembers, leader
 UnitName = function() return "Mago" end
 GetRealZoneText = function() return "Ironforge" end
 C_PartyInfo = { InviteUnit = function(name) table.insert(INVITES, name) end }
+WHISPERS = {}
+INVITE_SAVED.send = SendChatMessage
+SendChatMessage = function(text, kind, _, to) table.insert(WHISPERS, { text, kind, to }) end
 MEMBERS, LEADER, PARTY = 0, false, {}
 GetNumGroupMembers = function() return MEMBERS end
 UnitIsGroupLeader = function() return LEADER end
@@ -2523,6 +2526,36 @@ check(say("LF portal to SW", "Kim-Realm", channel="1. General - Stormwind City")
 check(say("LF portal to SW", "Kim-Realm", channel="2. Trade - City")[0] is None, "Trade, one channel for every city: not invited")
 check(say("LF portal to SW", "Kim-Realm", "CHAT_MSG_GUILD", None)[0] is None, "the guild: not invited (who knows where they are)")
 check(say("LFM mage water pls", "Ann-Realm", "CHAT_MSG_SAY", None)[0] == "Ann-Realm", "LFM mage water, said aloud: invited")
+# The invites' window: out with each invite, what each asked for, and a chat with them
+iw = G.NAMED["MageGodInvites"]
+ilog = ns.inviteLog
+check(iw is not None and iw.shown and len(ilog) == 2 and ilog[1].short == "Ann-Realm" and ilog[2].short == "Bob-Realm",
+      "the window comes out, the newest first")
+check(ilog[1].wants == L.INVITE_WANTS_WATER and ilog[1].said == "LFM mage water pls", f"what Ann asked, in her words: {ilog[1].wants}")
+check(ilog[2].wants not in (L.INVITE_WANTS_PORTAL, L.INVITE_WANTS_WATER) and ilog[2].said == "LF portal to SW",
+      f"Bob: the portal to Stormwind: {ilog[2].wants}")
+G.Fire("CHAT_MSG_WHISPER", "ty! at the bank", "Ann-Realm")
+G.Fire("CHAT_MSG_WHISPER_INFORM", "coming", "Ann-Realm")
+G.Fire("CHAT_MSG_WHISPER", "hi", "Zed-Realm")
+lines = [(bool(l[1]), l[2]) for l in ilog[1].lines.values()]
+check(lines == [(False, "ty! at the bank"), (True, "coming")], f"her whispers and yours, in order; nobody else's: {lines}")
+iw.box.SetText(iw.box, "portal up")
+iw.box.scripts.OnEnterPressed(iw.box)
+check(len(G.WHISPERS) == 1 and G.WHISPERS[1][1] == "portal up" and G.WHISPERS[1][3] == "Ann-Realm" and not iw.box.text,
+      "the box whispers the one picked")
+G.PARTY["Ann-Realm"] = True
+G.Fire("GROUP_ROSTER_UPDATE")
+check(ilog[1].joined and not ilog[2].joined, "in your group: marked")
+G.PARTY["Ann-Realm"] = None
+G.Fire("GROUP_ROSTER_UPDATE")
+G.SlashCmdList.MAGEGOD("invites")
+check(not iw.shown, "/magegod invites closes it")
+db.invite.window = False
+say("LF water", "Lea-Realm")
+check(not iw.shown and ilog[1].short == "Lea-Realm", "turned off: noted, the window stays shut")
+db.invite.window = True
+G.SlashCmdList.MAGEGOD("invitados")
+check(iw.shown, "and opens it")
 check(say("need water", "Mago")[0] is None and say("need water", "Mago-Realm")[0] is None, "your own message: nothing")
 G.PARTY["Cid-Realm"] = True
 G.MEMBERS, G.LEADER = 2, True
@@ -2547,6 +2580,7 @@ check(say("need water", G.SECRET)[0] is None, "a hidden sender: nothing")
 db.invite.enabled = False
 lua.execute("""
 C_PartyInfo, GetNumGroupMembers, UnitIsGroupLeader, UnitInParty = INVITE_SAVED.C_PartyInfo, INVITE_SAVED.members, INVITE_SAVED.leader, INVITE_SAVED.party
+SendChatMessage = INVITE_SAVED.send
 IsInRaid, Ambiguate, UnitName, GetRealZoneText = INVITE_SAVED.raid, INVITE_SAVED.ambiguate, INVITE_SAVED.name, INVITE_SAVED.zone
 """)
 know(5504, on=False)

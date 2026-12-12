@@ -1,3 +1,7 @@
+# 1.7.13
+
+- **The invites' window**: each player the invites bring shows in a small window that opens with the invite. On the left, one row each: who, what they asked for (the portal to which city, or mage water), how long ago, and whether they're in your group yet. Click one to see the message they asked in and your whispers back and forth, whisper them from the box at the bottom, or invite them again. /magegod invites opens it any time; it can be kept from opening on its own in the Buffs tab.
+
 # 1.7.12
 
 - **No invites for free ones**: a request that says "free" or "gratis" ("LF mage water / free") no longer invites.
