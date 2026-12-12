@@ -3,10 +3,11 @@ local L = ns.L
 
 -- The mage's other procs, one for each school, drawn around you (Missile Barrage has its own
 -- lightning, in Missiles.lua):
--- - Clearcasting (Arcane Concentration, Arcane): your next damage spell costs no mana, 15 sec. A
---   circle of arcane light on the ground at your feet: it comes down onto you, then turns slowly
+-- - Clearcasting (Arcane Concentration, Arcane): your next damage spell costs no mana, 15 sec. Three
+--   arcane orbs going round you at your waist, with their trails: they fly in fast, then circle on
+--   (since 1.7.9; before, a circle on the ground at your feet, which was hard to read)
 -- - Heating Up (Fire, with Pyroblast): each charge takes 25% off your next Pyroblast's cast, 20 sec.
---   Embers rising on both sides of you
+--   Embers rising on both sides of you, only with the 3 charges (since 1.7.9: 1 or 2 don't matter)
 -- - Fingers of Frost (Frost): your next 2 spells treat the target as Frozen, 15 sec. A snowflake
 --   turning by each of your hands, one for each charge: with one left, only the left one
 -- Each one is only watched with its talent: a build without it never sees it, not even its sample.
@@ -18,7 +19,8 @@ local L = ns.L
 local MEDIA = "Interface\\AddOns\\MageGod\\media\\"
 local HEIGHT = 360
 local SIDE_WIDTH = 110 -- room for a column of embers and its glow
-local RING_Y = -150 -- Clearcasting's circle, on the ground at your feet
+local ORBIT_Y = -55 -- Clearcasting's orbs, round your waist
+local ORBIT_TIMER_Y = -95 -- and its seconds, under them
 local EMBER_TIMER_Y = -200 -- Heating Up's seconds, under the circle
 local FLAKE_Y = -30 -- the snowflakes, by your hands
 -- Small drawings fade away at the calm's strength the big ones have: these get more of it
@@ -27,9 +29,9 @@ local FLAKE_K = 0.85 -- and how far out, as a part of the space between the side
 local FROST_TIMER_Y = 120 -- Fingers of Frost's seconds, over your head
 local RISE = { 1.5, 1.7 } -- one round of each column's embers while it lasts: apart, so they don't move as one
 local FLARE = 0.5 -- one round of the embers as it comes: three, the last one fading out
-local TURN = 2.4 -- the circle's dashes going an eighth of the way round
-local SPIN = 0.3 -- and as it comes, fast: five rounds, the first coming in and the last fading out
-local LAND = 0.25 -- the circle coming down onto you
+local ORBIT = 1.3 -- the orbs going a third of the way round
+local WHIRL = 0.22 -- and as it comes, fast: six rounds, the first flying in and the last fading out
+local HEATING_CHARGES = 3 -- Heating Up only shows with these
 local TWIRL = { 3.2, 3.6 } -- each snowflake going a sixth of the way round
 local FLURRY = 0.28 -- and as it comes, fast: four rounds, the first flying in and the last fading out
 local BREATH = 1.2 -- each half of a glow's breath
@@ -193,55 +195,48 @@ local function Flip(group, target, order, seconds)
 	a:SetFlipBookFrameHeight(0)
 end
 
--- Clearcasting: a circle of arcane light on the ground at your feet
-local function Circle(art)
-	local function Ring(layer)
-		return Tex(art, layer, "proc_spot", "BACKGROUND", 0, 0, RING_Y, 280, 110, 0),
-			Tex(art, layer, "ring_base", "ARTWORK", 0, 0, RING_Y, 256, 128, 0.3),
-			Tex(art, layer, "ring_glow", "ARTWORK", 1, 0, RING_Y, 256, 128, 0),
-			Tex(art, layer, "ring_core", "ARTWORK", 2, 0, RING_Y, 256, 128, 0.6)
+-- Clearcasting: three arcane orbs going round you at your waist
+local function Orbit(art)
+	local function Orbs(layer)
+		return Tex(art, layer, "proc_spot", "BACKGROUND", 0, 0, ORBIT_Y, 300, 110, 0),
+			Tex(art, layer, "orbit_glow", "ARTWORK", 0, 0, ORBIT_Y, 300, 150, 0),
+			Tex(art, layer, "orbit_core", "ARTWORK", 1, 0, ORBIT_Y, 300, 150, 0.7)
 	end
-	-- While it lasts: the dashes going slowly round, the inner circle still, its glow breathing
-	local glow, base, dashGlow, dashCore = Ring(art.calm)
+	-- While it lasts: the orbs circling, a soft light behind them breathing
+	local glow, orbGlow, orbCore = Orbs(art.calm)
 	local turn = Group(art, art.shown, true)
-	for _, dash in ipairs({ dashGlow, dashCore }) do
-		Flip(turn, dash, 1, TURN)
-		Fade(turn, dash, 1, 1, 1, TURN)
+	for _, orb in ipairs({ orbGlow, orbCore }) do
+		Flip(turn, orb, 1, ORBIT)
+		Fade(turn, orb, 1, 1, 1, ORBIT)
 	end
-	Fade(turn, base, 1, 1, 1, TURN)
 	local breath = Group(art, art.shown, true)
-	Fade(breath, glow, 0.3, 0.75, 1, BREATH)
-	Fade(breath, glow, 0.75, 0.3, 2, BREATH)
-	-- As it comes: the circle comes down onto you from big, its dashes spinning fast, a flash as it
-	-- lands, and then it fades into the calm
-	local landGlow, landBase, spinGlow, spinCore = Ring(art.strike)
-	local flash = Tex(art, art.strike, "proc_spot", "OVERLAY", 0, 0, RING_Y, 320, 130, 0.35)
-	local land = Group(art, art.assigned)
-	Grow(land, landBase, 2.2, 1, 1, LAND)
-	Fade(land, landBase, 0, 1, 1, LAND)
-	Fade(land, landBase, 1, 1, 2, 0.7)
-	Fade(land, landBase, 1, 0, 3, 0.5)
-	local spin = Group(art, art.assigned)
-	for order = 1, 5 do
-		for _, dash in ipairs({ spinGlow, spinCore }) do
-			Flip(spin, dash, order, SPIN)
-			Fade(spin, dash, order == 1 and 0 or 1, order < 5 and 1 or 0, order, SPIN)
-			if order == 1 then Grow(spin, dash, 2.2, 1, 1, SPIN) end
+	Fade(breath, glow, 0.25, 0.6, 1, BREATH)
+	Fade(breath, glow, 0.6, 0.25, 2, BREATH)
+	-- As it comes: the orbs fly in from wide, whirling fast, a flash as they close in, and then they
+	-- fade into the calm
+	local landGlow, whirlGlow, whirlCore = Orbs(art.strike)
+	local flash = Tex(art, art.strike, "proc_spot", "OVERLAY", 0, 0, ORBIT_Y, 340, 160, 0.4)
+	local whirl = Group(art, art.assigned)
+	for order = 1, 6 do
+		for _, orb in ipairs({ whirlGlow, whirlCore }) do
+			Flip(whirl, orb, order, WHIRL)
+			Fade(whirl, orb, order == 1 and 0 or 1, order < 6 and 1 or 0, order, WHIRL)
+			if order == 1 then Grow(whirl, orb, 2.6, 1, 1, WHIRL) end
 		end
 	end
 	local glows = Group(art, art.assigned)
-	Fade(glows, landGlow, 0, 0.9, 1, LAND)
-	Fade(glows, landGlow, 0.9, 0.9, 2, 0.7)
-	Fade(glows, landGlow, 0.9, 0, 3, 0.5)
+	Fade(glows, landGlow, 0, 0.9, 1, WHIRL)
+	Fade(glows, landGlow, 0.9, 0.9, 2, 4 * WHIRL)
+	Fade(glows, landGlow, 0.9, 0, 3, WHIRL)
 	local flashes = Group(art, art.assigned)
-	Fade(flashes, flash, 0, 0, 1, LAND) -- waits for the circle to land
+	Fade(flashes, flash, 0, 0, 1, WHIRL) -- waits for the orbs to close in
 	Fade(flashes, flash, 0, 1, 2, 0.07)
 	Grow(flashes, flash, 0.5, 1, 2, 0.07)
 	Fade(flashes, flash, 1, 0, 3, 0.45)
-	Grow(flashes, flash, 1, 1.6, 3, 0.45)
-	-- The seconds it has left, in the middle of the circle
+	Grow(flashes, flash, 1, 1.7, 3, 0.45)
+	-- The seconds it has left, under the orbs
 	art.timer = art.parent:CreateFontString(nil, "OVERLAY")
-	art.timer:SetPoint("CENTER", art.parent, "CENTER", 0, RING_Y)
+	art.timer:SetPoint("TOP", art.parent, "CENTER", 0, ORBIT_TIMER_Y)
 end
 
 -- Heating Up: a column of embers rising on each side of you
@@ -283,7 +278,7 @@ local function Embers(art)
 		Fade(flashes, flash, 1, 0, 2, 0.45)
 		Grow(flashes, flash, 1, 1.5, 2, 0.45)
 	end
-	-- The seconds it has left, under Clearcasting's circle
+	-- The seconds it has left, at your feet
 	art.timer = art.parent:CreateFontString(nil, "OVERLAY")
 	art.timer:SetPoint("TOP", art.parent, "CENTER", 0, EMBER_TIMER_Y)
 end
@@ -356,13 +351,30 @@ local function Frost(art)
 	art.timer:SetPoint("BOTTOM", art.parent, "CENTER", 0, FROST_TIMER_Y)
 end
 
-local DRAW = { clearcasting = Circle, heating = Embers, fingers = Frost }
+local DRAW = { clearcasting = Orbit, heating = Embers, fingers = Frost }
 
 -- A proc's drawing inside parent, centred on it, in two layers: the strike and the calm
 local function Draw(parent, key)
 	local art = { parent = parent, key = key, shown = {}, assigned = {}, tinted = {}, placed = {} }
+	local holder = parent
+	if key == "heating" then
+		-- All of it on a bar the game shows only with the 3 charges (secret in a fight, so the game
+		-- does it). Shown until the game says otherwise, so the samples show it. The game plays the
+		-- burst as the buff comes, with 1 charge, hidden: it's played again as the bar shows
+		local bar = CreateFrame("StatusBar", nil, parent)
+		bar:SetAllPoints(parent)
+		bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+		bar:SetStatusBarColor(0, 0, 0, 0)
+		bar:SetMinMaxValues(0, 1)
+		bar:SetValue(1)
+		bar:SetScript("OnShow", function()
+			for _, group in ipairs(art.assigned) do pcall(group.Play, group) end
+		end)
+		art.charges, art.chargesAt, art.chargesOnly = bar, HEATING_CHARGES, true
+		holder = bar
+	end
 	for _, layer in ipairs({ "calm", "strike" }) do
-		local frame = CreateFrame("Frame", nil, parent)
+		local frame = CreateFrame("Frame", nil, holder)
 		frame:SetAllPoints(parent)
 		art[layer] = frame
 	end
@@ -389,11 +401,13 @@ local function Dress(button, box, e)
 		art.noTimer = true
 		art.timer:Hide()
 	end
-	-- Fingers of Frost's charges: the game shows the bar of the second snowflake only with both. If
-	-- it won't, both stay, as before
+	-- The charges: the game shows Fingers of Frost's second snowflake only with both, and Heating Up
+	-- only with 3. If it won't, Fingers keeps both, as before, and Heating Up shows nothing: with 1 or
+	-- 2 charges it isn't wanted
 	if art.charges then
-		art.chargesShown = pcall(button.SetApplicationBar, button, art.charges, { minApplications = 2, maxApplications = 2 })
-		if not art.chargesShown then art.charges:Show() end
+		local at = art.chargesAt or 2
+		art.chargesShown = pcall(button.SetApplicationBar, button, art.charges, { minApplications = at, maxApplications = at })
+		if not art.chargesShown then art.charges:SetShown(not art.chargesOnly) end
 	end
 	e.dressed = art
 end

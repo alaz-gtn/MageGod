@@ -1442,15 +1442,15 @@ check(cc.container.slot.filter == "HELPFUL" and cc.container.unit == "player" an
 check(pst("heating").container is None and pst("fingers").container is None, "the others still wait for their talents")
 art = cc.dressed
 button = cc.container.button
-check(art.ready and len(button.shownAnims) == 2 and len(button.assignedAnims) == 4,
-      "Clearcasting: the circle turning and breathing while it lasts; it lands, spins, glows and flashes as it comes")
+check(art.ready and len(button.shownAnims) == 2 and len(button.assignedAnims) == 3,
+      "Clearcasting: the orbs circling and their light breathing while it lasts; they whirl in, glow and flash as it comes")
 files = files_of(art)
-check(files.count(MEDIA + "ring_glow") == 2 and files.count(MEDIA + "ring_core") == 2 and files.count(MEDIA + "ring_base") == 2,
-      f"a circle on the ground, calm and burst: {files}")
+check(files.count(MEDIA + "orbit_glow") == 2 and files.count(MEDIA + "orbit_core") == 2 and files.count(MEDIA + "proc_spot") == 3,
+      f"three orbs round your waist, calm and burst: {files}")
 check(art.calm.alpha == 0.2 and art.strike.alpha == 0.6, "small and see-through by default: 60% as it procs, 20% while it lasts")
 tpoint = list(art.timer.points[1].values())
-check(tpoint[0] == "CENTER" and tpoint[2:] == ["CENTER", 0, -150] and art.timer.font[2] == 16,
-      f"its seconds inside the circle, a little smaller: {tpoint}, {art.timer.font[2]}")
+check(tpoint[0] == "TOP" and tpoint[2:] == ["CENTER", 0, -95] and art.timer.font[2] == 16,
+      f"its seconds under the orbs, a little smaller: {tpoint}, {art.timer.font[2]}")
 cs = [round(e[1].color[1], 2) for e in art.tinted.values()][:1]
 check(cs == [0.72], f"arcane lilac: {cs}")
 check(cc.holder.scale == 0.4, "at 40%")
@@ -1464,6 +1464,27 @@ check(len(hu.container.button.shownAnims) == 3 and len(hu.container.button.assig
 files = files_of(art)
 check(files.count(MEDIA + "ember_glow") == 4 and files.count(MEDIA + "ember_core") == 4, f"two columns of embers: {files}")
 check(xs_of(art) == [-120, 120], f"one on each side of you: {xs_of(art)}")
+hbutton = hu.container.button
+
+
+def hseen(t):
+    f = t
+    while f is not None and not G.Same(f, hbutton):
+        if f.shown is False:
+            return False
+        f = f.parent
+    return True
+
+
+embers = [e[1] for e in art.placed.values()]
+check(hbutton.appBarCalls == 1 and hbutton.appBar.options.minApplications == 3 and art.chargesShown,
+      "Heating Up hangs from a bar the game shows only with 3 charges")
+check(all(hseen(t) for t in embers), "shown until the game says otherwise: the sample shows it")
+for n in (1, 2):
+    hbutton.ApplyApplications(hbutton, n)
+    check(not any(hseen(t) for t in embers), f"{n} charge(s): nothing")
+hbutton.ApplyApplications(hbutton, 3)
+check(all(hseen(t) for t in embers), "3 charges: the embers")
 
 know(400647)  # Fingers of Frost
 ff = pst("fingers")

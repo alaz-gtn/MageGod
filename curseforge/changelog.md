@@ -1,3 +1,8 @@
+# 1.7.9
+
+- **Clearcasting, drawn anew**: three arcane orbs circling you at your waist, with their trails. As it procs they whirl in fast with a flash, then keep circling while it lasts (the circle on the ground at your feet was hard to read).
+- **Heating Up only with its 3 charges**: with 1 or 2 nothing shows; at 3 the embers rise, with their burst. The game itself counts the charges, so it works in combat too.
+
 # 1.7.8
 
 - **Invites for portals and water** (off by default; Buffs tab): invites whoever asks in the chat (channels, say, yell, whispers, guild) for a portal or mage water: "LF portal to SW", "LFM mage water", "need port", "WTB water", "busco portal". It takes someone asking: "portal" or "mage water" alone, or anyone selling (WTS, selling, LFW, vendo), doesn't, since those may be other mages offering. Not in dungeons, not with your party full or led by someone else, portals only if you know one, the same player once every two minutes. It says in the chat whom it invited.

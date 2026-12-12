@@ -5,7 +5,7 @@
 ### At a glance
 
 - 💜 **Purple lightning on Missile Barrage**: a big strike when it procs, calmer lightning while it lasts and the seconds it has left underneath
-- 🔥 **More procs, each with its talent**: Clearcasting as a circle of arcane light at your feet, Heating Up as embers rising at your sides, Fingers of Frost as a snowflake by each hand
+- 🔥 **More procs, each with its talent**: Clearcasting as three arcane orbs circling you, Heating Up as embers rising at your sides (only with its 3 charges), Fingers of Frost as a snowflake by each hand
 - ✨ **Big cooldowns back**: Blink, Evocation, Ice Block, Cold Snap, Presence of Mind, Arcane Power and Combustion pop up big in the middle of the screen when they're ready again
 - 🚫 **Counterspell ready** while your target casts something you can cut
 - 🎯 **Your debuffs on the target**: Fire Vulnerability and Winter's Chill beside its nameplate, with stacks and seconds
@@ -24,7 +24,7 @@
 ### De un vistazo
 
 - 💜 **Rayos morados con Missile Barrage** (el proc de Proyectiles Arcanos): un gran relámpago al salir, rayos más tranquilos mientras dura y debajo los segundos que le quedan
-- 🔥 **Más procs, cada uno con su talento**: Clearcasting como un círculo arcano a tus pies, Heating Up como brasas a tus lados y Fingers of Frost como un copo junto a cada mano
+- 🔥 **Más procs, cada uno con su talento**: Clearcasting como tres orbes arcanos girando a tu alrededor, Heating Up como brasas a tus lados (solo con sus 3 cargas) y Fingers of Frost como un copo junto a cada mano
 - ✨ **Cooldowns que vuelven**: Traslación, Evocación, Bloque de hielo, Cold Snap, Presencia mental, Poder Arcano y Combustión salen en grande en el centro cuando vuelven
 - 🚫 **Contrahechizo listo** mientras tu objetivo lanza algo que se puede cortar
 - 🎯 **Tus debuffs en el objetivo**: Fire Vulnerability y Winter's Chill junto a su placa, con cargas y segundos
