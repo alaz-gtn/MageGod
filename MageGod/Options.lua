@@ -137,6 +137,32 @@ local function Check(page, y, text, get, set, icon, coords)
 	return y
 end
 
+-- A line of text to write: saved on Enter or on leaving it
+local function Entry(page, y, text, get, set)
+	local row
+	row, y = Row(page, y, "Frame", text, PAGE_WIDTH - 300, 34)
+	local box = CreateFrame("EditBox", nil, row)
+	box:SetSize(270, 22)
+	box:SetPoint("RIGHT", -10, 0)
+	box:SetAutoFocus(false)
+	box:SetFontObject(GameFontHighlightSmall)
+	box:SetTextInsets(6, 6, 0, 0)
+	box:SetMaxLetters(255)
+	Rect(box, "BACKGROUND", 1, 1, 1, 0.07):SetAllPoints()
+	local function Save(self)
+		set(self:GetText() or "")
+		self:ClearFocus()
+	end
+	box:SetScript("OnEnterPressed", Save)
+	box:SetScript("OnEditFocusLost", function(self) set(self:GetText() or "") end)
+	box:SetScript("OnEscapePressed", function(self) self:SetText(get() or "") self:ClearFocus() end)
+	row.box = box
+	row.Refresh = function() box:SetText(get() or "") end
+	row.setting = text
+	table.insert(page.controls, row)
+	return y
+end
+
 local function Slider(page, y, text, low, high, step, get, set)
 	local row
 	row, y = Row(page, y, "Frame", text, PAGE_WIDTH - 236)
@@ -592,6 +618,13 @@ local function Build()
 	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
 		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
 	y = Check(page, y, L.OPT_INVITE_WINDOW, function() return db.invite.window end, function(v) db.invite.window = v end)
+	y = Check(page, y, L.OPT_INVITE_WHISPER, function() return db.invite.whisper end, function(v) db.invite.whisper = v end)
+	y = Entry(page, y, L.OPT_INVITE_WHISPER_TEXT, function()
+		local text = db.invite.whisperText
+		return (text and text ~= "") and text or L.INVITE_WHISPER_DEFAULT
+	end, function(v)
+		db.invite.whisperText = (v == L.INVITE_WHISPER_DEFAULT) and "" or v
+	end)
 	local inviteHint = Text(page, "GameFontHighlightSmall", MUTED)
 	inviteHint:SetPoint("TOPLEFT", 34, y - 2)
 	inviteHint:SetWidth(PAGE_WIDTH - 44)

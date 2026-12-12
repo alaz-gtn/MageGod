@@ -115,7 +115,7 @@ local defaults = {
 		glow = {}, -- by step: how often the spell's glow went with its buff (yes) or not (no)
 	},
 	-- Invite whoever asks in the chat for a portal or for mage water (AutoInvite.lua): off until you turn it on
-	invite = { enabled = false, window = true }, -- window: the invites' window opens with each one
+	invite = { enabled = false, window = true, whisper = false, whisperText = "" }, -- whisper: a word with each invite -- window: the invites' window opens with each one
 	-- Fire Vulnerability and Winter's Chill on your target, beside its nameplate
 	debuffs = { enabled = true },
 	range = {

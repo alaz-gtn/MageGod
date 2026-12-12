@@ -133,6 +133,15 @@ local function Wants(asks, cities)
 	return table.concat(names, " / ")
 end
 
+-- The whisper that goes with the invite, if you want one (12 Dec 2026: other mages invite as fast, so
+-- a word tips who they accept): your text, or the default one; %s is what they asked for
+function ns.InviteWhisperText(wantsText)
+	local text = db and db.whisperText
+	if type(text) ~= "string" or strtrim(text) == "" then text = L.INVITE_WHISPER_DEFAULT end
+	local what = (wantsText or ""):gsub("^%u", string.lower)
+	return (text:gsub("%%s", (what:gsub("%%", "%%%%"))))
+end
+
 -- The window's button: invite them again (the first one may have run out)
 function ns.InviteAgain(name)
 	Invite(name)
@@ -160,6 +169,9 @@ local function OnChat(event, text, sender, channel)
 	if ns.InviteRecord then
 		local said = type(text) == "string" and text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1") or ""
 		ns.InviteRecord(sender, short, Wants(asks, cities), said)
+	end
+	if db.whisper and SendChatMessage then
+		pcall(SendChatMessage, ns.InviteWhisperText(Wants(asks, cities)), "WHISPER", nil, sender)
 	end
 end
 

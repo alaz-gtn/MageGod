@@ -2556,6 +2556,21 @@ check(not iw.shown and ilog[1].short == "Lea-Realm", "turned off: noted, the win
 db.invite.window = True
 G.SlashCmdList.MAGEGOD("invitados")
 check(iw.shown, "and opens it")
+# The whisper with the invite: off unless you want it, your text or the default, with what they asked for
+before = len(G.WHISPERS)
+say("LF water", "Max-Realm")
+check(len(G.WHISPERS) == before, "no whisper unless turned on")
+db.invite.whisper = True
+say("LF portal to SW", "Ned-Realm")
+w = G.WHISPERS[len(G.WHISPERS)]
+check(len(G.WHISPERS) == before + 1 and w[2] == "WHISPER" and w[3] == "Ned-Realm"
+      and w[1] == L.INVITE_WHISPER_DEFAULT.replace("%s", ilog[1].wants[0].lower() + ilog[1].wants[1:]), f"on: the invite and a whisper: {w[1]}")
+db.invite.whisperText = "Portal 100%% safe: %s, accept!"
+say("need water", "Oz-Realm")
+w = G.WHISPERS[len(G.WHISPERS)]
+check(w[1] == "Portal 100%% safe: " + L.INVITE_WANTS_WATER[0].lower() + L.INVITE_WANTS_WATER[1:] + ", accept!",
+      f"your own text, what they asked put in: {w[1]}")
+db.invite.whisper, db.invite.whisperText = False, ""
 check(say("need water", "Mago")[0] is None and say("need water", "Mago-Realm")[0] is None, "your own message: nothing")
 G.PARTY["Cid-Realm"] = True
 G.MEMBERS, G.LEADER = 2, True
