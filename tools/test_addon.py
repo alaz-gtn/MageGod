@@ -2523,17 +2523,24 @@ check(say("portal to IF", "Ann-Realm")[0] is None and say("mage water", "Ann-Rea
       "only \"portal\" or \"mage water\": not invited (they may be selling)")
 check(say("WTS portals, anyone?", "Ann-Realm")[0] is None, "selling: not invited")
 check(say("LF portal to SW", "Kim-Realm", channel="1. General - Stormwind City")[0] is None, "another city's General: not invited")
-check(say("LF portal to SW", "Kim-Realm", channel="2. Trade - City")[0] is None, "Trade, one channel for every city: not invited")
+check(say("LF portal to SW", "Kim-Realm", channel="2. Trade - City")[0] is None, "Trade, one channel for every city: not unless you want it")
+db.invite.trade = True
+check(say("LF portal to SW", "Kim-Realm", channel="2. Trade - City")[0] == "Kim-Realm", "Trade turned on: invited")
+check(say("LF portal to SW", "Lou-Realm", channel="2. Comercio - Ciudad")[0] == "Lou-Realm", "and the Spanish one")
+check(say("LF portal to SW", "Mia-Realm", channel="4. LookingForGroup")[0] is None, "a channel with no zone still not")
+db.invite.trade = False
 check(say("LF portal to SW", "Kim-Realm", "CHAT_MSG_GUILD", None)[0] is None, "the guild: not invited (who knows where they are)")
 check(say("LFM mage water pls", "Ann-Realm", "CHAT_MSG_SAY", None)[0] == "Ann-Realm", "LFM mage water, said aloud: invited")
 # The invites' window: out with each invite, what each asked for, and a chat with them
 iw = G.NAMED["MageGodInvites"]
 ilog = ns.inviteLog
-check(iw is not None and iw.shown and len(ilog) == 2 and ilog[1].short == "Ann-Realm" and ilog[2].short == "Bob-Realm",
-      "the window comes out, the newest first")
+names = [e.short for e in ilog.values()]
+check(iw is not None and iw.shown and names == ["Ann-Realm", "Lou-Realm", "Kim-Realm", "Bob-Realm"],
+      f"the window comes out, the newest first: {names}")
+bob = ilog[4]
 check(ilog[1].wants == L.INVITE_WANTS_WATER and ilog[1].said == "LFM mage water pls", f"what Ann asked, in her words: {ilog[1].wants}")
-check(ilog[2].wants not in (L.INVITE_WANTS_PORTAL, L.INVITE_WANTS_WATER) and ilog[2].said == "LF portal to SW",
-      f"Bob: the portal to Stormwind: {ilog[2].wants}")
+check(bob.wants not in (L.INVITE_WANTS_PORTAL, L.INVITE_WANTS_WATER) and bob.said == "LF portal to SW",
+      f"Bob: the portal to Stormwind: {bob.wants}")
 G.Fire("CHAT_MSG_WHISPER", "ty! at the bank", "Ann-Realm")
 G.Fire("CHAT_MSG_WHISPER_INFORM", "coming", "Ann-Realm")
 G.Fire("CHAT_MSG_WHISPER", "hi", "Zed-Realm")
@@ -2545,7 +2552,7 @@ check(len(G.WHISPERS) == 1 and G.WHISPERS[1][1] == "portal up" and G.WHISPERS[1]
       "the box whispers the one picked")
 G.PARTY["Ann-Realm"] = True
 G.Fire("GROUP_ROSTER_UPDATE")
-check(ilog[1].joined and not ilog[2].joined, "in your group: marked")
+check(ilog[1].joined and not bob.joined, "in your group: marked")
 G.PARTY["Ann-Realm"] = None
 G.Fire("GROUP_ROSTER_UPDATE")
 G.SlashCmdList.MAGEGOD("invites")
@@ -2566,7 +2573,11 @@ check(len(G.WHISPERS) == before, "the whisper waits a moment for the game's answ
 G.RunTimers()
 w = G.WHISPERS[len(G.WHISPERS)]
 check(len(G.WHISPERS) == before + 1 and w[2] == "WHISPER" and w[3] == "Ned-Realm"
-      and w[1] == L.INVITE_WHISPER_DEFAULT.replace("%s", ilog[1].wants[0].lower() + ilog[1].wants[1:]), f"on: the invite and a whisper: {w[1]}")
+      and w[1] == L.INVITE_WHISPER_DEFAULT.replace("%s", ilog[1].wants[0].lower() + ilog[1].wants[1:]).replace("%z", "Ironforge"),
+      f"on: the invite and a whisper, with your zone: {w[1]}")
+db.invite.where = "Ironforge bank door"
+check("Ironforge bank door" in ns.InviteWhisperText("Portal: Stormwind"), "where you said you are, instead of the zone")
+db.invite.where = ""
 G.RunTimers()
 w = G.WHISPERS[len(G.WHISPERS)]
 db.invite.whisperText = "Portal 100%% safe: %s, accept!"

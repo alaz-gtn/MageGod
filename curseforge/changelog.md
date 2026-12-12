@@ -1,3 +1,8 @@
+# 1.7.16
+
+- **Invites from Trade too** (off by default; Buffs tab): other mages invite from Trade before the request reaches General. Trade is shared by every city, so the whisper says where you are.
+- **Where you are in the whisper**: %z puts in where you are; write it in the new box ("Ironforge bank door"), or leave it empty for your zone. The default whisper now says it: "Got portal: Darnassus for you at Ironforge bank door! ..."
+
 # 1.7.15
 
 - **"Already in a group"**: when the game answers that the player is in a group already (another mage got there first), the invites window marks them "in another group", and the whisper, if on, isn't sent: it now waits a moment for that answer.

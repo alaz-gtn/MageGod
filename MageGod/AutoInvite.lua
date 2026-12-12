@@ -10,8 +10,9 @@ local L = ns.L
 -- Darnassus a mage without it).
 -- Only someone where you are (12 Dec 2026: "si no los mensajes del general, de otras ciudades, tambien
 -- lo hacen"): what's said or yelled near you, and the channels of your zone, by their name ("General -
--- Ironforge" in Ironforge). Not Trade (one channel for every city), channels with no zone, whispers or
--- the guild: who knows where they are.
+-- Ironforge" in Ironforge). Not channels with no zone, whispers or the guild: who knows where they are.
+-- Trade (one channel for every city) only if you turn it on (12 Dec 2026: other mages invited from it
+-- first): you only hear it in a city, and the whisper can say where you are (%z).
 -- Never inside a dungeon, never someone in your group already, never with your group full or when
 -- you aren't its leader, and the same player at most once every two minutes.
 local AGAIN = 120 -- seconds before the same player can be invited again
@@ -108,10 +109,23 @@ local function Invite(name)
 	end
 end
 
--- Said where you are? Say and yell only reach near you; a channel, if its name ends in your zone's
-function ns.InviteNearby(event, channel)
+-- The game's number for the Trade channel (General is 1)
+local TRADE_CHANNEL = 2
+
+local function Trade(channel, zoneChannel)
+	if zoneChannel == TRADE_CHANNEL then return true end
+	if type(channel) ~= "string" then return false end
+	local name = channel:gsub("^%d+%.%s*", ""):lower()
+	return name:find("^trade") ~= nil or name:find("^comercio") ~= nil
+end
+
+-- Said where you are? Say and yell only reach near you; a channel, if its name ends in your zone's.
+-- Trade too when you want it
+function ns.InviteNearby(event, channel, zoneChannel)
 	if event == "CHAT_MSG_SAY" or event == "CHAT_MSG_YELL" then return true end
 	if event ~= "CHAT_MSG_CHANNEL" or type(channel) ~= "string" or ns.IsSecret(channel) then return false end
+	if ns.IsSecret(zoneChannel) then zoneChannel = nil end
+	if Trade(channel, zoneChannel) then return db and db.trade and true or false end
 	for _, get in ipairs({ GetRealZoneText, GetZoneText }) do
 		local zone = get and get()
 		if type(zone) == "string" and not ns.IsSecret(zone) and zone ~= ""
@@ -134,12 +148,22 @@ local function Wants(asks, cities)
 end
 
 -- The whisper that goes with the invite, if you want one (12 Dec 2026: other mages invite as fast, so
--- a word tips who they accept): your text, or the default one; %s is what they asked for
+-- a word tips who they accept): your text, or the default one; %s is what they asked for, %z where you
+-- are (what you wrote for it, or your zone)
+local function Where()
+	local where = db and db.where
+	if type(where) == "string" and strtrim(where) ~= "" then return strtrim(where) end
+	local zone = GetRealZoneText and GetRealZoneText()
+	if type(zone) == "string" and not ns.IsSecret(zone) then return zone end
+	return ""
+end
+
 function ns.InviteWhisperText(wantsText)
 	local text = db and db.whisperText
 	if type(text) ~= "string" or strtrim(text) == "" then text = L.INVITE_WHISPER_DEFAULT end
 	local what = (wantsText or ""):gsub("^%u", string.lower)
-	return (text:gsub("%%s", (what:gsub("%%", "%%%%"))))
+	text = text:gsub("%%s", (what:gsub("%%", "%%%%")))
+	return (text:gsub("%%z", (Where():gsub("%%", "%%%%"))))
 end
 
 -- The window's button: invite them again (the first one may have run out)
@@ -157,9 +181,9 @@ local function AlreadyGrouped(text)
 	return text:match(pattern)
 end
 
-local function OnChat(event, text, sender, channel)
+local function OnChat(event, text, sender, channel, zoneChannel)
 	if not (db and db.enabled and ns.IsMage()) then return end
-	if not ns.InviteNearby(event, channel) then return end
+	if not ns.InviteNearby(event, channel, zoneChannel) then return end
 	if type(sender) ~= "string" or ns.IsSecret(sender) or sender == "" or Me(sender) then return end
 	local asks, cities = ns.InviteAsks(text)
 	if not asks then return end
@@ -193,7 +217,7 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(self, event, text, sender, _, channel)
+events:SetScript("OnEvent", function(self, event, text, sender, _, channel, _, _, zoneChannel)
 	if event == "PLAYER_LOGIN" then
 		db = ns.db.invite
 		for _, chat in ipairs(CHATS) do pcall(self.RegisterEvent, self, chat) end
@@ -209,5 +233,5 @@ events:SetScript("OnEvent", function(self, event, text, sender, _, channel)
 		end
 		return
 	end
-	OnChat(event, text, sender, channel)
+	OnChat(event, text, sender, channel, zoneChannel)
 end)
