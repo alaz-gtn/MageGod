@@ -1,3 +1,7 @@
+# 1.7.11
+
+- **More ways of asking**: the invites now also take requests written out, "WANT TO BUY PORTAL TO DARNASSUS", "can someone port me", "buying water", "pls", "alguien", "quiero"... (only "WTB" and "LF" counted). Sellers are still left out.
+
 # 1.7.10
 
 - **Invites only where you are**: from what is said or yelled near you and from your zone's General ("General - Ironforge" in Ironforge). No longer from other cities' General, Trade (one channel for every city), channels with no zone, whispers or the guild.

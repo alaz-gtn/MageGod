@@ -34,6 +34,10 @@ local ASKING = {
 	"%f[%a]lf%f[%A]", "%f[%a]lfm%f[%A]", "%f[%a]lfg%f[%A]", "%f[%a]need%a*%f[%A]", "%f[%a]wtb%f[%A]",
 	"looking for", "%f[%a]anyone%f[%A]", "%f[%a]any mage", "%f[%a]busco%f[%A]", "%f[%a]necesito%f[%A]",
 	"%f[%a]compro%f[%A]", "%f[%a]alg[uú]n mago",
+	-- Written out (12 Dec 2026: "WANT TO BUY PORTAL TO DARNASSUS" went by)
+	"%f[%a]want%f[%A]", "%f[%a]wanna%f[%A]", "%f[%a]buy%f[%A]", "%f[%a]buying%f[%A]", "%f[%a]can someone",
+	"%f[%a]can anyone", "%f[%a]can i get", "%f[%a]could someone", "%f[%a]someone%f[%A]", "%f[%a]quiero%f[%A]",
+	"%f[%a]alguien%f[%A]", "%f[%a]please%f[%A]", "%f[%a]plz%f[%A]", "%f[%a]pls%f[%A]",
 }
 -- Someone offering: then nothing
 local OFFERING = {

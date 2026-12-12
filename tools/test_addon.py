@@ -2479,6 +2479,9 @@ for text, want in (("WTB darnassus portal", [11419]), ("LF portal to IF or SW", 
     check(cities(text) == want, f"{text!r}: the cities {cities(text)}")
 for text, want in (("LF portal to SW", "portal"), ("LFM mage water pls", "water"), ("need port to IF", "portal"),
                    ("any mage? need water", "water"), ("busco portal a Forjaz", "portal"), ("WTB |cff71d5ff|Hitem:8079|h[Conjured Crystal Water]|h|r", "water"),
+                   ("WANT TO BUY PORTAL TO DARNASSUS", "portal"), ("can someone port me to SW", "portal"),
+                   ("buying water", "water"), ("alguien me da agua?", "water"), ("portal to IF pls", "portal"),
+                   ("WTS portal, want one?", None), ("selling portals, buy now", None),
                    ("portal to IF", None), ("mage water", None), ("WTS portals, anyone?", None), ("LFW portals to all cities", None),
                    ("vendo agua, busco grupo", None), ("selling water lf buyers", None), ("LF healer for DM", None),
                    ("LFG import export", None), (G.SECRET, None)):
