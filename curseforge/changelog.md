@@ -1,3 +1,8 @@
+# 1.7.10
+
+- **Invites only where you are**: from what is said or yelled near you and from your zone's General ("General - Ironforge" in Ironforge). No longer from other cities' General, Trade (one channel for every city), channels with no zone, whispers or the guild.
+- **The portal to the city they ask for**: "WTB darnassus portal" only invites if you know the portal to Darnassus (it invited with any portal). Cities are read by name and the usual short forms (SW, IF, darn, org, UC, TB, Forjaz, Ventormenta...). With no city named, any portal will do.
+
 # 1.7.9
 
 - **Clearcasting, drawn anew**: three arcane orbs circling you at your waist, with their trails. As it procs they whirl in fast with a flash, then keep circling while it lasts (the circle on the ground at your feet was hard to read).

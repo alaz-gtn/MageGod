@@ -2463,7 +2463,20 @@ G.Fire("PLAYER_REGEN_ENABLED")
 know(1326079, 400574, 11366, 2136, 2948, 400624, on=False)
 
 # ---------------------------------------------------------------- Invites for portals and water (AutoInvite.lua)
-asks = ns.InviteAsks
+def asks(text):
+    got = ns.InviteAsks(text)
+    return got[0] if isinstance(got, tuple) else got
+
+
+def cities(text):
+    got = ns.InviteAsks(text)
+    return sorted(got[1].values()) if isinstance(got, tuple) and got[1] else []
+
+
+for text, want in (("WTB darnassus portal", [11419]), ("LF portal to IF or SW", [10059, 11416]), ("LF portal", []),
+                   ("need port to org", [11417]), ("busco portal a Forjaz", [11416]), ("LF portal if anyone has", []),
+                   ("LF port to TB", [11420]), ("LF portal uc", [11418])):
+    check(cities(text) == want, f"{text!r}: the cities {cities(text)}")
 for text, want in (("LF portal to SW", "portal"), ("LFM mage water pls", "water"), ("need port to IF", "portal"),
                    ("any mage? need water", "water"), ("busco portal a Forjaz", "portal"), ("WTB |cff71d5ff|Hitem:8079|h[Conjured Crystal Water]|h|r", "water"),
                    ("portal to IF", None), ("mage water", None), ("WTS portals, anyone?", None), ("LFW portals to all cities", None),
@@ -2473,8 +2486,9 @@ for text, want in (("LF portal to SW", "portal"), ("LFM mage water pls", "water"
 lua.execute("""
 INVITES = {}
 INVITE_SAVED = { C_PartyInfo = C_PartyInfo, members = GetNumGroupMembers, leader = UnitIsGroupLeader, party = UnitInParty,
-  raid = IsInRaid, ambiguate = Ambiguate, name = UnitName }
+  raid = IsInRaid, ambiguate = Ambiguate, name = UnitName, zone = GetRealZoneText }
 UnitName = function() return "Mago" end
+GetRealZoneText = function() return "Ironforge" end
 C_PartyInfo = { InviteUnit = function(name) table.insert(INVITES, name) end }
 MEMBERS, LEADER, PARTY = 0, false, {}
 GetNumGroupMembers = function() return MEMBERS end
@@ -2485,10 +2499,10 @@ Ambiguate = function(name, how) if how == "short" then return (name:gsub("%-.*",
 """)
 
 
-def say(text, sender, event="CHAT_MSG_CHANNEL"):
+def say(text, sender, event="CHAT_MSG_CHANNEL", channel="1. General - Ironforge"):
     printed.clear()
     n = len(G.INVITES)
-    G.Fire(event, text, sender)
+    G.Fire(event, text, sender, "", channel)
     return G.INVITES[n + 1] if len(G.INVITES) > n else None, list(printed)
 
 
@@ -2501,7 +2515,10 @@ check(say("LF portal to SW", "Bob-Realm")[0] is None, "the same player again str
 check(say("portal to IF", "Ann-Realm")[0] is None and say("mage water", "Ann-Realm")[0] is None,
       "only \"portal\" or \"mage water\": not invited (they may be selling)")
 check(say("WTS portals, anyone?", "Ann-Realm")[0] is None, "selling: not invited")
-check(say("LFM mage water pls", "Ann-Realm", "CHAT_MSG_SAY")[0] == "Ann-Realm", "LFM mage water, said aloud: invited")
+check(say("LF portal to SW", "Kim-Realm", channel="1. General - Stormwind City")[0] is None, "another city's General: not invited")
+check(say("LF portal to SW", "Kim-Realm", channel="2. Trade - City")[0] is None, "Trade, one channel for every city: not invited")
+check(say("LF portal to SW", "Kim-Realm", "CHAT_MSG_GUILD", None)[0] is None, "the guild: not invited (who knows where they are)")
+check(say("LFM mage water pls", "Ann-Realm", "CHAT_MSG_SAY", None)[0] == "Ann-Realm", "LFM mage water, said aloud: invited")
 check(say("need water", "Mago")[0] is None and say("need water", "Mago-Realm")[0] is None, "your own message: nothing")
 G.PARTY["Cid-Realm"] = True
 G.MEMBERS, G.LEADER = 2, True
@@ -2515,14 +2532,18 @@ G.MEMBERS = 0
 S.instance = True
 check(say("LF water", "Gus-Realm")[0] is None, "in a dungeon: nothing")
 S.instance = None
-know(10059, on=False)
+check(say("WTB darnassus portal", "Ivy-Realm")[0] is None, "Darnassus asked, only Stormwind known: not invited")
+check(say("LF portal to SW or darn", "Ivy-Realm")[0] == "Ivy-Realm", "Stormwind or Darnassus: Stormwind will do, invited")
+know(11419)
+check(say("WTB darnassus portal", "Jon-Realm")[0] == "Jon-Realm", "Darnassus known: invited")
+know(10059, 11419, on=False)
 check(say("LF portal", "Hal-Realm")[0] is None, "no portal known: not for a portal")
 check(say("LF portal", "Hal-Realm", "CHAT_MSG_WHISPER")[0] is None, "nor whispered")
 check(say("need water", G.SECRET)[0] is None, "a hidden sender: nothing")
 db.invite.enabled = False
 lua.execute("""
 C_PartyInfo, GetNumGroupMembers, UnitIsGroupLeader, UnitInParty = INVITE_SAVED.C_PartyInfo, INVITE_SAVED.members, INVITE_SAVED.leader, INVITE_SAVED.party
-IsInRaid, Ambiguate, UnitName = INVITE_SAVED.raid, INVITE_SAVED.ambiguate, INVITE_SAVED.name
+IsInRaid, Ambiguate, UnitName, GetRealZoneText = INVITE_SAVED.raid, INVITE_SAVED.ambiguate, INVITE_SAVED.name, INVITE_SAVED.zone
 """)
 know(5504, on=False)
 

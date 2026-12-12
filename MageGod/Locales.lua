@@ -117,7 +117,7 @@ local L = {
 	ROTATION_NAME = "Rotation",
 	OPT_ROTATION = "The rotation: one icon with the spell to cast now",
 	OPT_INVITE = "Invite whoever asks in the chat for a portal or mage water",
-	INVITE_HINT = "Only when they ask (LF, LFM, need, WTB...): \"portal\" or \"mage water\" alone, or anyone selling (WTS, LFW), doesn't. Not in dungeons, nor with your group full or led by someone else; portals only if you know one.",
+	INVITE_HINT = "Only when they ask (LF, LFM, need, WTB...): \"portal\" or \"mage water\" alone, or anyone selling (WTS, LFW), doesn't. Only someone where you are: said or yelled near you, or in your zone's General (not Trade, whispers or the guild). Not in dungeons, nor with your group full or led by someone else; a portal only if you know the one to the city they name.",
 	INVITED_PORTAL = "invited %s: they're after a portal.",
 	INVITED_WATER = "invited %s: they're after mage water.",
 	OPT_ROTATION_SIZE = "Icon size",
@@ -390,7 +390,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.ROTATION_NAME = "Rotación"
 	L.OPT_ROTATION = "La rotación: un icono con el hechizo que toca lanzar"
 	L.OPT_INVITE = "Invitar a quien pida por el chat un portal o agua de mago"
-	L.INVITE_HINT = "Solo si lo pide (LF, LFM, need, WTB, busco...): \"portal\" o \"mage water\" a secas, o quien vende (WTS, LFW), no. Ni en mazmorras, ni con el grupo lleno o si no eres el líder; portales solo si conoces alguno."
+	L.INVITE_HINT = "Solo si lo pide (LF, LFM, need, WTB, busco...): \"portal\" o \"mage water\" a secas, o quien vende (WTS, LFW), no. Solo a quien está donde tú: lo dicho o gritado cerca, o el General de tu zona (no Comercio, susurros ni hermandad). Ni en mazmorras, ni con el grupo lleno o si no eres el líder; un portal solo si conoces el de la ciudad que pide."
 	L.INVITED_PORTAL = "invitado %s: busca un portal."
 	L.INVITED_WATER = "invitado %s: busca agua de mago."
 	L.OPT_ROTATION_SIZE = "Tamaño del icono"

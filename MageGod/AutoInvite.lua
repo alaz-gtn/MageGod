@@ -5,14 +5,29 @@ local L = ns.L
 -- "LFM mage water", "need port to IF", "busco agua"... Off until you turn it on, like the rotation.
 -- It takes both halves: someone asking (LF, LFM, need, WTB, busco...) and what a mage gives (portal,
 -- port, water, agua). "Portal" or "mage water" alone don't do it, nor anyone selling (WTS, selling,
--- vendo, LFW): they may be other mages offering theirs. A portal only if you know one.
+-- vendo, LFW): they may be other mages offering theirs. A portal only if you know one, and when they
+-- name a city ("WTB darnassus portal"), only with the portal to that city (12 Dec 2026: it invited for
+-- Darnassus a mage without it).
+-- Only someone where you are (12 Dec 2026: "si no los mensajes del general, de otras ciudades, tambien
+-- lo hacen"): what's said or yelled near you, and the channels of your zone, by their name ("General -
+-- Ironforge" in Ironforge). Not Trade (one channel for every city), channels with no zone, whispers or
+-- the guild: who knows where they are.
 -- Never inside a dungeon, never someone in your group already, never with your group full or when
 -- you aren't its leader, and the same player at most once every two minutes.
 local AGAIN = 120 -- seconds before the same player can be invited again
 local PORTALS = { 10059, 11416, 11419, 11417, 11418, 11420 } -- Stormwind, Ironforge, Darnassus, Orgrimmar, Undercity, Thunder Bluff
+-- Each city's portal and how people write it. "if" only as "to if" or "if port": it's an English word too
+local CITIES = {
+	{ 10059, { "stormwind", "%f[%a]sw%f[%A]", "ventormenta" } },
+	{ 11416, { "ironforge", "to if%f[%A]", "%f[%a]if port", "forjaz" } },
+	{ 11419, { "darnassus", "%f[%a]darn%a*" } },
+	{ 11417, { "orgrimmar", "%f[%a]org%f[%A]", "%f[%a]orgri%a*" } },
+	{ 11418, { "undercity", "%f[%a]uc%f[%A]", "entra[^%s]*as" } },
+	{ 11420, { "thunder ?bluff", "%f[%a]tb%f[%A]", "cima del trueno" } },
+}
 local WATER = { 5504, 5505, 5506, 6127, 10138, 10139, 10140 } -- Conjure Water
 
-local CHATS = { "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_WHISPER", "CHAT_MSG_GUILD" }
+local CHATS = { "CHAT_MSG_CHANNEL", "CHAT_MSG_SAY", "CHAT_MSG_YELL" }
 
 -- Someone asking (whole words, %f marks where a word starts or ends)
 local ASKING = {
@@ -46,12 +61,19 @@ local function Knows(ids)
 	return false
 end
 
--- What the message asks for: "portal", "water" or nil. Links and colours out, lower case
+-- What the message asks for: "portal", "water" or nil, and for a portal the cities it names (their
+-- portals' numbers; none: any). Links and colours out, lower case
 function ns.InviteAsks(text)
 	if type(text) ~= "string" or ns.IsSecret(text) then return nil end
 	text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h(.-)|h", "%1"):lower()
 	if not Any(text, ASKING) or Any(text, OFFERING) then return nil end
-	if Any(text, PORTAL_WORDS) then return "portal" end
+	if Any(text, PORTAL_WORDS) then
+		local cities = {}
+		for _, city in ipairs(CITIES) do
+			if Any(text, city[2]) then cities[#cities + 1] = city[1] end
+		end
+		return "portal", cities
+	end
 	if Any(text, WATER_WORDS) then return "water" end
 	return nil
 end
@@ -80,12 +102,27 @@ local function Invite(name)
 	end
 end
 
-local function OnChat(text, sender)
+-- Said where you are? Say and yell only reach near you; a channel, if its name ends in your zone's
+function ns.InviteNearby(event, channel)
+	if event == "CHAT_MSG_SAY" or event == "CHAT_MSG_YELL" then return true end
+	if event ~= "CHAT_MSG_CHANNEL" or type(channel) ~= "string" or ns.IsSecret(channel) then return false end
+	for _, get in ipairs({ GetRealZoneText, GetZoneText }) do
+		local zone = get and get()
+		if type(zone) == "string" and not ns.IsSecret(zone) and zone ~= ""
+			and channel:sub(-(#zone + 3)) == " - " .. zone then
+			return true
+		end
+	end
+	return false
+end
+
+local function OnChat(event, text, sender, channel)
 	if not (db and db.enabled and ns.IsMage()) then return end
+	if not ns.InviteNearby(event, channel) then return end
 	if type(sender) ~= "string" or ns.IsSecret(sender) or sender == "" or Me(sender) then return end
-	local asks = ns.InviteAsks(text)
+	local asks, cities = ns.InviteAsks(text)
 	if not asks then return end
-	if asks == "portal" and not Knows(PORTALS) then return end
+	if asks == "portal" and not Knows(cities and #cities > 0 and cities or PORTALS) then return end
 	if asks == "water" and not Knows(WATER) then return end
 	local inside = IsInInstance and IsInInstance()
 	if inside == true then return end
@@ -102,11 +139,11 @@ end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
-events:SetScript("OnEvent", function(self, event, text, sender)
+events:SetScript("OnEvent", function(self, event, text, sender, _, channel)
 	if event == "PLAYER_LOGIN" then
 		db = ns.db.invite
 		for _, chat in ipairs(CHATS) do pcall(self.RegisterEvent, self, chat) end
 		return
 	end
-	OnChat(text, sender)
+	OnChat(event, text, sender, channel)
 end)
