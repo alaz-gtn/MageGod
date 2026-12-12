@@ -205,6 +205,7 @@ local L = {
 	SEC_GATHER = "Gathering tracking",
 	SEC_REAGENTS = "Reagents",
 	SEC_GROUP = "Group, gear and bags",
+	SEC_SERVICES = "Mage services",
 	OPT_GROUP_BUFFS = "In a group, who is missing your %s (a click casts it on them)",
 	OPT_REPAIR = "Remind me when my gear wears out or my bags fill up",
 	OPT_REPAIR_LOW = "Gear under (%)",
@@ -496,6 +497,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.SEC_GATHER = "Rastreo de recolección"
 	L.SEC_REAGENTS = "Reactivos"
 	L.SEC_GROUP = "Grupo, equipo y bolsas"
+	L.SEC_SERVICES = "Servicios de mago"
 	L.OPT_GROUP_BUFFS = "En grupo, quién no tiene tu %s (con un clic se lo lanzas)"
 	L.OPT_REPAIR = "Avisarme cuando se me gaste el equipo o se me llenen las bolsas"
 	L.OPT_REPAIR_LOW = "Equipo por debajo de (%)"

@@ -615,6 +615,7 @@ local function Build()
 		function(v) db.groupNeeds.enabled = v ns.UpdateGroupNeeds() end)
 	y = Check(page, y, ns.GROUP_NEEDS_TEXT.OPT_ANYWHERE, function() return db.groupNeeds.anywhere end,
 		function(v) db.groupNeeds.anywhere = v ns.UpdateGroupNeeds() end)
+	y = Section(page, y, L.SEC_SERVICES)
 	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
 		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
 	y = Check(page, y, L.OPT_INVITE_TRADE, function() return db.invite.trade end, function(v) db.invite.trade = v end)

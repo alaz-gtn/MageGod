@@ -1,3 +1,7 @@
+# 1.7.17
+
+- The autoinvite's options (Trade, the invites window, the whisper and where you are) have their own section, **Mage services**, in the Buffs tab.
+
 # 1.7.16
 
 - **Invites from Trade too** (off by default; Buffs tab): other mages invite from Trade before the request reaches General. Trade is shared by every city, so the whisper says where you are.
