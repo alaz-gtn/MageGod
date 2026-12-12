@@ -1301,7 +1301,10 @@ check(place.point[1] == "CENTER" and G.Same(place.point[2], G.UIParent) and plac
 for saved, fresh, want in ((dict(size=100), False, 60), (dict(size=80), False, 80), (dict(size=100, v=2), False, 100)):
     old = lua.table(missiles=lua.table(size=saved["size"]), version=saved.get("v"))
     ns.MigrateSettings(old, fresh)
-    check(old.missiles.size == want and old.version == 2, f"settings from 1.0.0, size {saved}: {old.missiles.size}")
+    check(old.missiles.size == want and old.version == 3, f"settings from 1.0.0, size {saved}: {old.missiles.size}")
+old = lua.table(missiles=lua.table(size=60), rotation=lua.table(enabled=True), version=2)
+ns.MigrateSettings(old, False)
+check(old.rotation.enabled is False and old.version == 3, "1.7.8: the rotation comes off for everyone, as HunterGod's")
 check(not state.spot.shown, "the sample is hidden")
 
 auras(Missile_Barrage=(10, 15, 999001))
@@ -2244,6 +2247,8 @@ C_Spell.IsSpellUsable = function(id) if USABLE[id] == nil then return true end r
 """)
 know(1326079, 5143, 400574, 11366, 2136, 2948, 400624, 400588)
 rot = ns.RotationState()
+check(db.rotation.enabled is False and db.invite.enabled is False, "the rotation and the invites come off: turned on in the options")
+db.rotation.enabled = True
 steps = {s.key: s for s in rot.steps.values()}
 place = rot.place
 S.target = lua.table(hostile=True)
@@ -2435,6 +2440,70 @@ check(place.shown and steps["missiles"].layer.shown, "a fight without a target f
 S.combat = False
 G.Fire("PLAYER_REGEN_ENABLED")
 know(1326079, 400574, 11366, 2136, 2948, 400624, on=False)
+
+# ---------------------------------------------------------------- Invites for portals and water (AutoInvite.lua)
+asks = ns.InviteAsks
+for text, want in (("LF portal to SW", "portal"), ("LFM mage water pls", "water"), ("need port to IF", "portal"),
+                   ("any mage? need water", "water"), ("busco portal a Forjaz", "portal"), ("WTB |cff71d5ff|Hitem:8079|h[Conjured Crystal Water]|h|r", "water"),
+                   ("portal to IF", None), ("mage water", None), ("WTS portals, anyone?", None), ("LFW portals to all cities", None),
+                   ("vendo agua, busco grupo", None), ("selling water lf buyers", None), ("LF healer for DM", None),
+                   ("LFG import export", None), (G.SECRET, None)):
+    check(asks(text) == want, f"{text!r}: {asks(text)}")
+lua.execute("""
+INVITES = {}
+INVITE_SAVED = { C_PartyInfo = C_PartyInfo, members = GetNumGroupMembers, leader = UnitIsGroupLeader, party = UnitInParty,
+  raid = IsInRaid, ambiguate = Ambiguate, name = UnitName }
+UnitName = function() return "Mago" end
+C_PartyInfo = { InviteUnit = function(name) table.insert(INVITES, name) end }
+MEMBERS, LEADER, PARTY = 0, false, {}
+GetNumGroupMembers = function() return MEMBERS end
+UnitIsGroupLeader = function() return LEADER end
+UnitInParty = function(name) return PARTY[name] or false end
+IsInRaid = function() return false end
+Ambiguate = function(name, how) if how == "short" then return (name:gsub("%-.*", "")) end return name end
+""")
+
+
+def say(text, sender, event="CHAT_MSG_CHANNEL"):
+    printed.clear()
+    n = len(G.INVITES)
+    G.Fire(event, text, sender)
+    return G.INVITES[n + 1] if len(G.INVITES) > n else None, list(printed)
+
+
+know(10059, 5504)
+check(say("LF portal to SW", "Bob-Realm")[0] is None, "off: nobody invited")
+db.invite.enabled = True
+who, out = say("LF portal to SW", "Bob-Realm")
+check(who == "Bob-Realm" and out and "Bob-Realm" in out[0], f"LF portal: invited, and it says so: {out}")
+check(say("LF portal to SW", "Bob-Realm")[0] is None, "the same player again straight away: not twice")
+check(say("portal to IF", "Ann-Realm")[0] is None and say("mage water", "Ann-Realm")[0] is None,
+      "only \"portal\" or \"mage water\": not invited (they may be selling)")
+check(say("WTS portals, anyone?", "Ann-Realm")[0] is None, "selling: not invited")
+check(say("LFM mage water pls", "Ann-Realm", "CHAT_MSG_SAY")[0] == "Ann-Realm", "LFM mage water, said aloud: invited")
+check(say("need water", "Mago")[0] is None and say("need water", "Mago-Realm")[0] is None, "your own message: nothing")
+G.PARTY["Cid-Realm"] = True
+G.MEMBERS, G.LEADER = 2, True
+check(say("LF water", "Cid-Realm")[0] is None, "already in your group: nothing")
+check(say("LF water", "Dan-Realm")[0] == "Dan-Realm", "leading a party with room: invited")
+G.LEADER = False
+check(say("LF water", "Eve-Realm")[0] is None, "someone else leads: nothing")
+G.MEMBERS, G.LEADER = 5, True
+check(say("LF water", "Fay-Realm")[0] is None, "your party full: nothing")
+G.MEMBERS = 0
+S.instance = True
+check(say("LF water", "Gus-Realm")[0] is None, "in a dungeon: nothing")
+S.instance = None
+know(10059, on=False)
+check(say("LF portal", "Hal-Realm")[0] is None, "no portal known: not for a portal")
+check(say("LF portal", "Hal-Realm", "CHAT_MSG_WHISPER")[0] is None, "nor whispered")
+check(say("need water", G.SECRET)[0] is None, "a hidden sender: nothing")
+db.invite.enabled = False
+lua.execute("""
+C_PartyInfo, GetNumGroupMembers, UnitIsGroupLeader, UnitInParty = INVITE_SAVED.C_PartyInfo, INVITE_SAVED.members, INVITE_SAVED.leader, INVITE_SAVED.party
+IsInRaid, Ambiguate, UnitName = INVITE_SAVED.raid, INVITE_SAVED.ambiguate, INVITE_SAVED.name
+""")
+know(5504, on=False)
 
 # ---------------------------------------------------------------- Not a mage
 S["class"] = "WARRIOR"

@@ -1,3 +1,8 @@
+# 1.7.8
+
+- **Invites for portals and water** (off by default; Buffs tab): invites whoever asks in the chat (channels, say, yell, whispers, guild) for a portal or mage water: "LF portal to SW", "LFM mage water", "need port", "WTB water", "busco portal". It takes someone asking: "portal" or "mage water" alone, or anyone selling (WTS, selling, LFW, vendo), doesn't, since those may be other mages offering. Not in dungeons, not with your party full or led by someone else, portals only if you know one, the same player once every two minutes. It says in the chat whom it invited.
+- **The rotation now comes off by default**, as HunterGod's: turn it on in the Procs tab (it was on for everyone before; this update turns it off once).
+
 # 1.7.7
 
 - **Fire Blast first**: the rotation now puts Fire Blast at the top, whenever it's ready, before Arcane Wrath.

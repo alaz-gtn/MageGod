@@ -589,6 +589,13 @@ local function Build()
 		function(v) db.groupNeeds.enabled = v ns.UpdateGroupNeeds() end)
 	y = Check(page, y, ns.GROUP_NEEDS_TEXT.OPT_ANYWHERE, function() return db.groupNeeds.anywhere end,
 		function(v) db.groupNeeds.anywhere = v ns.UpdateGroupNeeds() end)
+	y = Check(page, y, L.OPT_INVITE, function() return db.invite.enabled end, function(v) db.invite.enabled = v end,
+		SpellIcon(10059, "Interface\\Icons\\Spell_Arcane_PortalStormWind"))
+	local inviteHint = Text(page, "GameFontHighlightSmall", MUTED)
+	inviteHint:SetPoint("TOPLEFT", 34, y - 2)
+	inviteHint:SetWidth(PAGE_WIDTH - 44)
+	inviteHint:SetText(L.INVITE_HINT)
+	y = y - (inviteHint:GetStringHeight() or 36) - 10
 	y = Section(page, y, L.SEC_REAGENTS)
 	y = Check(page, y, format(L.OPT_REAGENTS, SpellName(1225503) or "Reagent Economy"),
 		function() return db.reagents.enabled end, function(v) db.reagents.enabled = v ns.RefreshReagents() Buffs() end,

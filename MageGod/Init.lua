@@ -106,7 +106,7 @@ local defaults = {
 	kick = { enabled = true },
 	-- The rotation: one icon with the spell to cast now, by your priorities (Rotation.lua)
 	rotation = {
-		enabled = true,
+		enabled = false, -- off until you turn it on (asked for on 12 Dec 2026)
 		size = 52,
 		steps = {}, -- a step set to false is left out
 		cd = {}, -- each step's own cooldown, as the game last said it
@@ -114,6 +114,8 @@ local defaults = {
 		next = true, -- the next one beside it, half its size
 		glow = {}, -- by step: how often the spell's glow went with its buff (yes) or not (no)
 	},
+	-- Invite whoever asks in the chat for a portal or for mage water (AutoInvite.lua): off until you turn it on
+	invite = { enabled = false },
 	-- Fire Vulnerability and Winter's Chill on your target, beside its nameplate
 	debuffs = { enabled = true },
 	range = {
@@ -374,7 +376,11 @@ function ns.MigrateSettings(saved, fresh)
 	if not fresh and (saved.version or 1) < 2 and saved.missiles.size == 100 then
 		saved.missiles.size = defaults.missiles.size
 	end
-	saved.version = 2
+	-- 1.7.8: the rotation comes off, as HunterGod's; turned on again in the Procs tab
+	if not fresh and (saved.version or 1) < 3 and type(saved.rotation) == "table" then
+		saved.rotation.enabled = false
+	end
+	saved.version = 3
 end
 
 local frame = CreateFrame("Frame")
