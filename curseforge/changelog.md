@@ -1,3 +1,7 @@
+# 1.7.24
+
+- The curse strips now work in a raid too: a row for each raid group, five strips in a row, lit while that player carries a curse; a click removes it. The rows follow the raid groups as they are out of combat.
+
 # 1.7.23
 
 - The party curse squares are now thin strips: the curse icon at the left with its time, and the player's name beside it.

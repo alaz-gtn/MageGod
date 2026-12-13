@@ -3141,9 +3141,31 @@ dboxes[1].styledName = "Somebody Else"
 ns.UpdateDecurse()
 check(dboxes[1].container is not None and dboxes[1].container != old and not old.enabled and dboxes[1].container.enabled
       and dboxes[1].container.unit == "party1", "another player in that place: a new container, the old one off")
+lua.execute("""
+DEC_SAVED.roster = GetRaidRosterInfo
+local groups = { 1, 1, 2, 3, 1, 2 }
+GetRaidRosterInfo = function(i) return "Raider" .. i, 0, groups[i] end
+DEC_SAVED.exists2 = UnitExists
+UnitExists = function(u)
+	local n = tonumber(u:match("^raid(%d+)$"))
+	if n then return n <= 6 end
+	return DEC_SAVED.exists2(u)
+end
+""")
 G.DEC_RAID = True
 ns.UpdateDecurse()
-check(not dc.holder.shown, "in a raid: not (a party only)")
+rboxes = list(dc.raidBoxes.values())
+check(dc.holder.shown and len(rboxes) == 40 and not any(b.shown for b in dboxes)
+      and [b.shown for b in rboxes[:7]] == [True] * 6 + [False], "in a raid: a strip for each of the raid, the party's gone")
+check(rboxes[3].click.attrs["unit1"] == "raid4" and rboxes[3].click.shown and rboxes[3].container.unit == "raid4"
+      and rboxes[3].container.slot.options.candidateFilters.includeDispelTypes.Curse == True, "a raider's strip: their curses, the click on them")
+check(len(set(b.click.attrs["unit1"] for b in rboxes)) == 40, "forty different places")
+def dpos(b):
+    pt = list(b.point.values())
+    return (pt[3], pt[4])
+check([dpos(b) for b in rboxes[:6]] == [(0, 0), (76, 0), (0, -18), (0, -36), (152, 0), (76, -18)],
+      "a row per raid group, one after another in it")
+lua.execute("UnitExists = DEC_SAVED.exists2 GetRaidRosterInfo = DEC_SAVED.roster")
 G.DEC_RAID = None
 G.DEC_GROUP = None
 db.decurse.enabled = False
