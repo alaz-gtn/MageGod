@@ -158,6 +158,7 @@ local L = {
 	OPT_ROTATION_STEP = "%d. %s",
 	ROTATION_STEP_MISSILES = "%s with %s",
 	ROTATION_STEP_BLAST = "%s until it has %d charges (saves mana)",
+	OPT_ROTATION_BLAST_STACKS = "%s up to this many charges (more damage, more mana)",
 	ROTATION_STEP_PYRO = "%s with %d charges of %s",
 	ROTATION_HINT = "It shows in a fight, or with an enemy targeted: the first step that's on, in this order, and beside it the one after. Fire Blast and Arcane Wrath when they're ready. In blue without the mana for it, in red out of range. /magegod rotation says how each step is read.",
 	ROTATION_OFF = "turned off",
@@ -467,6 +468,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.OPT_ROTATION_SIZE = "Tamaño del icono"
 	L.ROTATION_STEP_MISSILES = "%s con %s"
 	L.ROTATION_STEP_BLAST = "%s hasta tener %d cargas (ahorra maná)"
+	L.OPT_ROTATION_BLAST_STACKS = "%s hasta estas cargas (más daño, más maná)"
 	L.ROTATION_STEP_PYRO = "%s con %d cargas de %s"
 	L.ROTATION_HINT = "Sale en combate o con un enemigo seleccionado: el primer paso que toca, en este orden, y a su lado el siguiente. Fire Blast y Arcane Wrath cuando están listos. En azul si te falta el maná, en rojo fuera de rango. /magegod rotacion dice cómo se lee cada paso."
 	L.ROTATION_OFF = "apagado"

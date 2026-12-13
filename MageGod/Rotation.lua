@@ -1,12 +1,14 @@
 local _, ns = ...
 local L = ns.L
 
--- The rotation: one icon with the spell to cast now, by your priorities (asked for on 9 Dec 2026):
--- 1. Fire Blast, whenever it's ready (on top since 11 Dec 2026)
--- 2. Arcane Wrath, whenever it's ready
--- 3. Arcane Missiles with Missile Barrage up
--- 4. Arcane Blast until it has 2 charges, so the mana lasts (each charge doubles its cost)
--- 5. Pyroblast with the 3 charges of Heating Up
+-- The rotation: one icon with the spell to cast now, by your priorities (asked for on 9 Dec 2026;
+-- this order since 13 Dec 2026, after the user's raid guide):
+-- 1. Pyroblast with the 3 charges of Heating Up (only then: no opener, boss or not)
+-- 2. Fire Blast, whenever it's ready (under Pyroblast: with 3 charges that's what's asked for)
+-- 3. Arcane Wrath, whenever it's ready
+-- 4. Arcane Missiles with Missile Barrage up
+-- 5. Arcane Blast until it has the charges you set (2 at first, so the mana lasts: each charge
+--    doubles its cost; the guide keeps 4)
 -- 6. Scorch, to fill
 -- Each step is a layer and the higher one covers the ones under it: what shows is the first one on.
 -- In combat Forever hides your buffs from addons, so the two that hang on a buff (Missile Barrage,
@@ -25,17 +27,17 @@ local DEFAULT_POINT = { "CENTER", "CENTER", 0, -110 }
 local TICK = 0.1
 local GAP = 10 -- frame levels between two steps
 local BASE_LEVEL = 5
-local BLAST_CHARGES = 2 -- Arcane Blast up to this many charges
-local BLAST_SECONDS = 15 -- how long its charges last, until the addon sees them
+local BLAST_CHARGES = 2 -- Arcane Blast up to this many charges, unless you set it otherwise
+local BLAST_SECONDS = 18 -- how long its charges last, until the addon sees them (the guide says 18)
 
 local STEPS = {
+	{ key = "pyro", ids = { 11366, 12505, 12522, 12523, 12524, 12525, 12526, 18809 },
+		aura = { 400625 }, charges = 3, from = "heating" }, -- with 3 charges of Heating Up
 	{ key = "fireBlast", ids = { 2136, 2137, 2138, 8412, 8413, 10197, 10199 }, cd = 8 }, -- Fire Blast
 	{ key = "wrath", ids = { 1326079, 1326080, 1326081, 1326082 }, cd = 6 }, -- Arcane Wrath (Forever)
 	{ key = "missiles", ids = { 5143, 5144, 5145, 8416, 8417, 10211, 10212, 25345 },
 		aura = { 400589, 401736, 467409 }, from = "missiles" }, -- with Missile Barrage
 	{ key = "blast", ids = { 400574, 1239696, 1239697, 1239699, 1239700 } }, -- Arcane Blast
-	{ key = "pyro", ids = { 11366, 12505, 12522, 12523, 12524, 12525, 12526, 18809 },
-		aura = { 400625 }, charges = 3, from = "heating" }, -- with 3 charges of Heating Up
 	{ key = "scorch", ids = { 2948, 8444, 8445, 8446, 10205, 10206, 10207 } }, -- Scorch
 }
 ns.ROTATION_STEPS = STEPS
@@ -489,7 +491,7 @@ function ns.UpdateRotation()
 			if on and s.cd then on = Ready(s, now, gcd) end
 			if on and s.key == "blast" then
 				charges = BlastCharges(now)
-				on = charges == nil or charges < BLAST_CHARGES
+				on = charges == nil or charges < (db.blastStacks or BLAST_CHARGES)
 			end
 			s.square:SetShown(on and true or false)
 			-- In grey while the global cooldown runs (the game's own steps can't be touched in a fight)
@@ -521,7 +523,7 @@ function ns.UpdateNext(now, charges)
 		if s == first then
 			-- Cast: its cooldown starts and the proc goes; Arcane Blast one charge more; Scorch stays
 			if s.key == "blast" then
-				on = charges == nil or charges + 1 < BLAST_CHARGES
+				on = charges == nil or charges + 1 < (db.blastStacks or BLAST_CHARGES)
 			elseif s.key ~= "scorch" then
 				on = false
 			end

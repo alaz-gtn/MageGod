@@ -2283,7 +2283,7 @@ def on():
 
 
 check(place.shown and on() == ["wrath", "blast", "fireBlast", "scorch"], "an enemy targeted: the icon, with all the steps the addon works out on")
-levels = [steps[k].layer.level for k in ("fireBlast", "wrath", "missiles", "blast", "pyro", "scorch")]
+levels = [steps[k].layer.level for k in ("pyro", "fireBlast", "wrath", "missiles", "blast", "scorch")]
 check(levels == sorted(levels, reverse=True), "each step over the ones after it: " + str(levels))
 # Arcane Wrath on its own cooldown, Scorch not cooling: not ready
 G.COOLDOWNS[1326079] = lua.table(isActive=True, duration=6)
@@ -2325,6 +2325,10 @@ S.auraTimes["Arcane Blast"][4] = 2
 check("blast" in on(), "one charge on (its buff): still Arcane Blast")
 lua.execute('C_UnitAuras.GetAuraDataByIndex = (function(f) return function(u, i, filter) local a = f(u, i, filter) if a and a.name == "Arcane Blast" then a.applications = 2 end return a end end)(C_UnitAuras.GetAuraDataByIndex)')
 check("blast" not in on(), "two charges (its buff): no Arcane Blast, it saves the mana")
+check(db.rotation.blastStacks == 2, "Arcane Blast up to 2 charges at first")
+db.rotation.blastStacks = 4
+check("blast" in on(), "set to 4 (mana to spare): Arcane Blast with two charges on")
+db.rotation.blastStacks = 2
 auras()
 check("blast" in on(), "the buff gone: Arcane Blast again")
 # In a fight the buffs are secret: from its cost (each charge doubles it)

@@ -902,13 +902,16 @@ local function Build()
 		if step.key == "missiles" then
 			text = format(L.ROTATION_STEP_MISSILES, name, SpellName(400589) or "Missile Barrage")
 		elseif step.key == "blast" then
-			text = format(L.ROTATION_STEP_BLAST, name, 2)
+			text = format(L.ROTATION_STEP_BLAST, name, rotation.blastStacks or 2)
 		elseif step.key == "pyro" then
 			text = format(L.ROTATION_STEP_PYRO, name, 3, SpellName(400625) or "Heating Up")
 		end
 		y = Check(page, y, format(L.OPT_ROTATION_STEP, i, text), function() return rotation.steps[step.key] ~= false end,
 			function(v) rotation.steps[step.key] = v ns.StyleRotation() end, SpellIcon(step.ids[1]))
 	end
+	y = Slider(page, y, format(L.OPT_ROTATION_BLAST_STACKS, SpellName(400574) or "Arcane Blast"), 1, 4, 1,
+		function() return rotation.blastStacks or 2 end,
+		function(v) rotation.blastStacks = v ns.UpdateRotation() end)
 	local rotationHint = Text(page, "GameFontHighlightSmall", MUTED)
 	rotationHint:SetPoint("TOPLEFT", 10, y - 6)
 	rotationHint:SetWidth(PAGE_WIDTH - 20)

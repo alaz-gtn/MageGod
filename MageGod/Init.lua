@@ -109,6 +109,7 @@ local defaults = {
 	rotation = {
 		enabled = false, -- off until you turn it on (asked for on 12 Dec 2026)
 		size = 52,
+		blastStacks = 2, -- Arcane Blast up to this many charges (1-4), as the mana allows
 		steps = {}, -- a step set to false is left out
 		cd = {}, -- each step's own cooldown, as the game last said it
 		blastCost = {}, -- Arcane Blast's cost with no charges, by rank
