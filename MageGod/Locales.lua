@@ -22,6 +22,21 @@ local L = {
 	CLICK_EAT = "Click: eat it",
 	NO_XP_FOOD = "No XP food in your bags",
 	WELL_FED = "Well Fed",
+	CONSUMABLES = "Raid consumables",
+	OPT_CONSUMABLES = "Raid consumables: a bar each, apart from the reminders, the time left on the ones you have on and red on the missing ones (click: use it)",
+	OPT_CONSUMABLES_ANYWHERE = "Outside raids too",
+	CONSUMABLE_FLASK = "Flask",
+	CONSUMABLE_OWL = "Elixir of the Owl",
+	CONSUMABLE_MAGEBLOOD = "Mageblood Elixir",
+	CONSUMABLE_OIL = "Wizard Oil",
+	CONSUMABLE_FOOD = "Nightfin Soup",
+	CONSUMABLE_CLICK = "Click: use it",
+	CONSUMABLE_CLICK_WEAPON = "Click: put it on your main hand",
+	CONSUMABLE_NONE = "none in bags",
+	CONSUMABLE_MISSING = "missing",
+	CONSUMABLE_MISSING_COUNT = "missing · %d",
+	CONSUMABLE_IN_BAGS = "%d in your bags",
+	CONSUMABLE_ON = "on",
 	FOOD_STOCK = "XP food in your bags: %s",
 	IMBUE_MISSING = "Weapon not imbued",
 	FAMILIAR_MISSING = "No familiar",
@@ -298,6 +313,7 @@ local L = {
 		"  /magegod procs  - try Clearcasting, Heating Up and Fingers of Frost",
 		"  /magegod rotation  - how each step of the rotation is read",
 		"  /magegod invites  - the players the invites brought, what each asked for, and a chat with them",
+		"  /magegod consumables  - which raid consumables you have on and which are missing",
 		"  /magegod wand  - try the wand's swing timer",
 		"  /magegod blink  - try the pulse for Blink ready",
 		"  /magegod respec  - when the talent reset price drops",
@@ -322,6 +338,21 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.CLICK_EAT = "Clic: comerla"
 	L.NO_XP_FOOD = "No llevas comida de exp"
 	L.WELL_FED = "Bien alimentado"
+	L.CONSUMABLES = "Consumibles de banda"
+	L.OPT_CONSUMABLES = "Consumibles de banda: una barra cada uno, aparte de los recordatorios, con el tiempo que le queda o en rojo si falta (clic: usarlo)"
+	L.OPT_CONSUMABLES_ANYWHERE = "También fuera de banda"
+	L.CONSUMABLE_FLASK = "Frasco"
+	L.CONSUMABLE_OWL = "Elixir del búho"
+	L.CONSUMABLE_MAGEBLOOD = "Elixir de sangre de mago"
+	L.CONSUMABLE_OIL = "Aceite de zahorí"
+	L.CONSUMABLE_FOOD = "Sopa de aleta nocturna"
+	L.CONSUMABLE_CLICK = "Clic: usarlo"
+	L.CONSUMABLE_CLICK_WEAPON = "Clic: ponerlo en el arma de mano"
+	L.CONSUMABLE_NONE = "no tienes"
+	L.CONSUMABLE_MISSING = "falta"
+	L.CONSUMABLE_MISSING_COUNT = "falta · %d"
+	L.CONSUMABLE_IN_BAGS = "%d en las bolsas"
+	L.CONSUMABLE_ON = "puesto"
 	L.FOOD_STOCK = "comida de exp en tus bolsas: %s"
 	L.IMBUE_MISSING = "Arma sin imbuir"
 	L.FAMILIAR_MISSING = "Sin familiar"
@@ -589,6 +620,7 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 		"  /magegod procs  - probar Clearcasting, Heating Up y Fingers of Frost",
 		"  /magegod rotacion  - cómo se lee cada paso de la rotación",
 		"  /magegod invitados  - a quién invitó el autoinvite, qué pidió cada uno y un chat con él",
+		"  /magegod consumibles  - qué consumibles de banda llevas puestos y cuáles te faltan",
 		"  /magegod varita  - probar la barra de la varita",
 		"  /magegod traslacion  - probar el aviso de Traslación lista",
 		"  /magegod talentos  - cuándo baja el precio de reiniciar talentos",

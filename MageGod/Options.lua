@@ -615,6 +615,16 @@ local function Build()
 		function(v) db.groupNeeds.enabled = v ns.UpdateGroupNeeds() end)
 	y = Check(page, y, ns.GROUP_NEEDS_TEXT.OPT_ANYWHERE, function() return db.groupNeeds.anywhere end,
 		function(v) db.groupNeeds.anywhere = v ns.UpdateGroupNeeds() end)
+	y = Section(page, y, L.CONSUMABLES)
+	local cons = db.consumables
+	y = Check(page, y, L.OPT_CONSUMABLES, function() return cons.enabled end,
+		function(v) cons.enabled = v ns.UpdateConsumables() end, "Interface\\Icons\\INV_Potion_97")
+	y = Check(page, y, L.OPT_CONSUMABLES_ANYWHERE, function() return cons.anywhere end,
+		function(v) cons.anywhere = v ns.UpdateConsumables() end)
+	for _, s in ipairs(ns.CONSUMABLE_SLOTS) do
+		y = Check(page, y, ns.ConsumableName(s), function() return cons.slots[s.key] ~= false end,
+			function(v) cons.slots[s.key] = v ns.UpdateConsumables() end, ns.ConsumableIcon(s))
+	end
 	y = Section(page, y, L.SEC_REAGENTS)
 	y = Check(page, y, format(L.OPT_REAGENTS, SpellName(1225503) or "Reagent Economy"),
 		function() return db.reagents.enabled end, function(v) db.reagents.enabled = v ns.RefreshReagents() Buffs() end,

@@ -1,3 +1,7 @@
+# 1.7.19
+
+- **Raid consumables** (off by default; Reminders tab), apart from the reminders: one bar each for a flask (any: Forever's Natural ones, Supreme Power, Distilled Wisdom...), Elixir of the Owl, Mageblood Elixir (any size), Wizard Oil on the main hand (any) and Nightfin Soup (Well Fed). The time left in blue (amber under 5 minutes), "missing · 3" in red, none in grey. A click uses the one you carry, out of combat. In raids, or anywhere if you want; each one can be turned off. `/magegod consumables` says it in the chat.
+
 # 1.7.18
 
 - **Mage services** is now a tab of its own in the options window, with all the autoinvite's options.

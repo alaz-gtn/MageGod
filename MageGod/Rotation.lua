@@ -604,6 +604,8 @@ local function Report()
 end
 ns.commands.rotation = Report
 ns.commands.rotacion = Report
+ns.commands.consumables = function() ns.ConsumablesReport() end
+ns.commands.consumibles = ns.commands.consumables
 
 -- For the tests
 function ns.RotationState()

@@ -24,6 +24,7 @@ local defaults = {
 	-- Gear under this % and bags with this many free slots or fewer
 	repair = { enabled = true, low = 25, bags = 2, auto = false },
 	groupNeeds = { enabled = true, anywhere = false, blessing = "wisdom" },
+	consumables = { enabled = false, anywhere = false, slots = {} }, -- slots: false turns one off
 	food = { enabled = true },
 	-- Forever's mage scrolls that last an hour: a weapon imbue and a familiar
 	scrolls = { imbue = true, familiar = true, decipher = true },

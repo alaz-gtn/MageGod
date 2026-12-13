@@ -3100,6 +3100,56 @@ check(shown() == [], "alone: nothing")
 S.RestoreNeeds()
 ns.UpdateGroupNeeds()
 
+# Raid consumables, apart from the reminders: a bar each, a click uses the first of the row you carry
+lua.execute("""
+CONS_SAVED = { raid = IsInRaid, enchant = GetWeaponEnchantInfo, auras = G.auras, times = G.auraTimes, secret = G.secret }
+IsInRaid = function() return CONS_RAID end
+GetWeaponEnchantInfo = function() if CONS_OIL then return true, CONS_OIL * 1000 end return false end
+""")
+cons = db.consumables
+check(cons.enabled == False, "raid consumables: off until you want them")
+cons.enabled = True
+S["items"][13511] = 1  # Distilled Wisdom, no Supreme Power
+S["items"][250340] = 3  # Lesser Mageblood, no Greater
+S["items"][20750] = 2  # Wizard Oil
+S.auras = lua.table("Well Fed")
+S.auraTimes = lua.table_from({"Well Fed": lua.table(S.now + 900, 900)})
+S.secret = False
+cpanel = G.NAMED["MageGodConsumables"]
+ns.UpdateConsumables()
+check(not cpanel.shown, "out of a raid: nothing")
+G.CONS_RAID = True
+ns.UpdateConsumables()
+check(cpanel.shown and not G.rawequal(cpanel, G.NAMED["MageGodBuffs"]), "in a raid: the bars, a group of their own")
+cc = [G.NAMED["MageGodConsumableClick%d" % i] for i in range(1, 6)]
+check(cc[0].itemID == 13511 and cc[0].attrs["item1"] == "item:13511", "the flask row: the flask you carry")
+check(cc[1].itemID is None, "no Owl in the bags: nothing to click")
+check(cc[2].itemID == 250340, "Mageblood: the size you carry")
+check(cc[3].itemID == 20750 and cc[3].attrs["target-slot1"] == 16, "Wizard Oil: on the main hand")
+check(cc[4].itemID is None, "Well Fed for 15 minutes: nothing to click")
+G.CONS_OIL = 1700
+ns.UpdateConsumables()
+check(cc[3].itemID is None, "oil on: nothing to click")
+printed.clear()
+G.SlashCmdList.MAGEGOD("consumables")
+out = " ".join(printed)
+check(L.CONSUMABLE_MISSING in out and "15m" in out and "29m" in out, f"the report: {out}")
+cons.anywhere = True  # out of the raid for the rest: the group's other modules want a full roster
+G.CONS_RAID = None
+ns.UpdateConsumables()
+check(cpanel.shown, "outside raids too, if you want")
+G.Fire("PLAYER_REGEN_DISABLED")
+check(not any(b.shown for b in cc), "in a fight: no click left")
+G.Fire("PLAYER_REGEN_ENABLED")
+cons.enabled = False
+ns.UpdateConsumables()
+check(not cpanel.shown and not any(b.shown for b in cc), "turned off: nothing")
+lua.execute("""
+IsInRaid, GetWeaponEnchantInfo = CONS_SAVED.raid, CONS_SAVED.enchant
+G.auras, G.auraTimes, G.secret = CONS_SAVED.auras, CONS_SAVED.times, CONS_SAVED.secret
+G.items[13511], G.items[250340], G.items[20750] = nil, nil, nil
+""")
+
 check(not blocked, f"nothing secure touched in a fight (the game blocks it): {blocked}")
 leaks = sorted(set(G.LEAKS.values()))
 check(not leaks, f"no globals left behind: {leaks}")
