@@ -120,6 +120,7 @@ local defaults = {
 	invite = { enabled = false, window = true, whisper = false, whisperText = "", trade = false, where = "" }, -- whisper: a word with each invite -- window: the invites' window opens with each one
 	-- Fire Vulnerability and Winter's Chill on your target, beside its nameplate
 	debuffs = { enabled = true },
+	decurse = { enabled = false }, -- curses on your party, a square each (asked for on 13 Dec 2026)
 	range = {
 		enabled = true,
 		spell = "auto", -- auto (the last one you cast) | frostbolt | fireball | missiles

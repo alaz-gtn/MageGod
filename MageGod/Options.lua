@@ -921,6 +921,8 @@ local function Build()
 		function(v) db.kick.enabled = v ns.UpdateKick() end, SpellIcon(2139))
 	y = Check(page, y, format(L.OPT_DEBUFFS, SpellName(22959) or "Fire Vulnerability", SpellName(12579) or "Winter's Chill"),
 		function() return db.debuffs.enabled end, function(v) db.debuffs.enabled = v ns.RefreshAll() end, SpellIcon(12579))
+	y = Check(page, y, format(L.OPT_DECURSE, SpellName(475) or "Remove Lesser Curse"),
+		function() return db.decurse.enabled end, function(v) db.decurse.enabled = v ns.UpdateDecurse() end, SpellIcon(475))
 	-- The other big cooldowns, each with its switch
 	for i, t in ipairs(ns.PULSE_SPELLS) do
 		if i > 1 then

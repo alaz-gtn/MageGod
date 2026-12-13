@@ -4,7 +4,7 @@
 ## Notes-esES: Mejoras para magos: avisos de armadura, Intelecto Arcano, gema de maná y bufo de comida, rayos morados con el proc de Proyectiles Arcanos, aviso cuando vuelve Traslación, distancia al objetivo y aviso de agro. /magegod
 ## Notes-esMX: Mejoras para magos: avisos de armadura, Intelecto Arcano, gema de maná y bufo de comida, rayos morados con el proc de Proyectiles Arcanos, aviso cuando vuelve Traslación, distancia al objetivo y aviso de agro. /magegod
 ## Author: wowforeverplus
-## Version: 1.7.20
+## Version: 1.7.21
 ## Category: Class
 ## SavedVariables: MageGodDB
 ## SavedVariablesPerCharacter: MageGodCharDB
@@ -38,6 +38,7 @@ AutoInvite.lua
 InviteWindow.lua
 Consumables.lua
 Debuffs.lua
+Decurse.lua
 Respec.lua
 Range.lua
 MinimapButton.lua

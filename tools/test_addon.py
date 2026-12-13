@@ -1263,7 +1263,7 @@ MEDIA = "Interface\\AddOns\\MageGod\\media\\"
 
 def boxes():
     # The rotation's own containers (Rotation.lua) are tested apart
-    return [f for f in G.FRAMES.values() if f.kind == "AuraContainer" and not (f.slot and str(f.slot.key).startswith("MageGodRotation"))]
+    return [f for f in G.FRAMES.values() if f.kind == "AuraContainer" and not (f.slot and str(f.slot.key).startswith(("MageGodRotation", "MageGodDecurse")))]
 
 
 def watched(b):
@@ -3103,6 +3103,47 @@ N.party = lua.table()
 check(shown() == [], "alone: nothing")
 S.RestoreNeeds()
 ns.UpdateGroupNeeds()
+
+# Curses on the party, as Decursive: the game draws them (the addon can't read them in a fight)
+dc = ns.DecurseState()
+dboxes = list(dc.boxes.values())
+check(db.decurse.enabled == False and not dc.holder.shown, "the curses' squares: off until you want them")
+check(len(dboxes) == 5 and [b.unit for b in dboxes] == ["player", "party1", "party2", "party3", "party4"],
+      "five squares: you and the four")
+cont = dboxes[2].container
+check(cont.unit == "party2" and cont.slot.filter == "HARMFUL"
+      and cont.slot.options.candidateFilters.includeDispelTypes.Curse == True, "each one, the game told: that player's curses only")
+lua.execute("""
+DEC_SAVED = { group = IsInGroup, raid = IsInRaid, exists = UnitExists }
+IsInGroup = function() return DEC_GROUP end
+IsInRaid = function() return DEC_RAID end
+UnitExists = function(u) if u == "party3" or u == "party4" then return false end return DEC_SAVED.exists(u) end
+""")
+db.decurse.enabled = True
+S.known[475] = True
+G.SPELLS[475] = "Remove Lesser Curse"
+ns.UpdateDecurse()
+check(not dc.holder.shown, "alone: nothing")
+G.DEC_GROUP = True
+ns.UpdateDecurse()
+dclicks = [b.click for b in dboxes]
+check(dc.holder.shown and [b.shown for b in dboxes] == [True, True, True, False, False], "in a party of three: three squares")
+check(dclicks[1].attrs["type1"] == "spell" and dclicks[1].attrs["spell1"] == "Remove Lesser Curse"
+      and dclicks[1].attrs["unit1"] == "party1" and dclicks[1].shown and dclicks[1].template == "SecureActionButtonTemplate",
+      "a click on one: Remove Lesser Curse on that player")
+check(dboxes[1].container.enabled and not dboxes[3].container.enabled, "the game watches who's there")
+cbutton = dboxes[1].container.button
+check(not cbutton.mouse and dboxes[1].label is not None, "the game's square: no mouse (the click goes through), with the name")
+G.DEC_RAID = True
+ns.UpdateDecurse()
+check(not dc.holder.shown, "in a raid: not (a party only)")
+G.DEC_RAID = None
+G.DEC_GROUP = None
+db.decurse.enabled = False
+ns.UpdateDecurse()
+check(not dc.holder.shown, "turned off: nothing")
+S.known[475] = None
+lua.execute("IsInGroup, IsInRaid, UnitExists = DEC_SAVED.group, DEC_SAVED.raid, DEC_SAVED.exists")
 
 # Raid consumables, apart from the reminders: a bar each, a click uses the first of the row you carry
 lua.execute("""

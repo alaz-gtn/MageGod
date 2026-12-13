@@ -1,3 +1,7 @@
+# 1.7.21
+
+- **Curses in your party** (off by default; Rotation tab), as Decursive: five squares, you and the four with you, and one lights up while that player carries a curse, with its icon, its time and the name. A click casts Remove Lesser Curse on them. Nothing shows while there's nothing to remove. The game draws the curses itself, so it works in combat too. Party only. Moved with `/magegod unlock`.
+
 # 1.7.20
 
 - **Rotation, after the raid guide**: Pyroblast with 3 charges of Heating Up goes on top (it was under everything and wasted charges), then Fire Blast, Arcane Wrath, Arcane Missiles with Missile Barrage, Arcane Blast and Scorch to fill. No Pyroblast opener: only with 3 charges.

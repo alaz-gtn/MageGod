@@ -23,6 +23,8 @@ local L = {
 	NO_XP_FOOD = "No XP food in your bags",
 	WELL_FED = "Well Fed",
 	CONSUMABLES = "Raid consumables",
+	DECURSE = "Curses",
+	OPT_DECURSE = "Curses in your party: a square for you and each of the four, lit while they carry a curse (click: %s)",
 	OPT_CONSUMABLES = "Raid consumables: a bar each, apart from the reminders, the time left on the ones you have on and red on the missing ones (click: use it)",
 	OPT_CONSUMABLES_ANYWHERE = "Outside raids too",
 	CONSUMABLE_FLASK = "Flask",
@@ -340,6 +342,8 @@ if GetLocale() == "esES" or GetLocale() == "esMX" then
 	L.NO_XP_FOOD = "No llevas comida de exp"
 	L.WELL_FED = "Bien alimentado"
 	L.CONSUMABLES = "Consumibles de banda"
+	L.DECURSE = "Maldiciones"
+	L.OPT_DECURSE = "Maldiciones en el grupo: una casilla para ti y cada uno de los cuatro, iluminada cuando lleva una maldición (clic: %s)"
 	L.OPT_CONSUMABLES = "Consumibles de banda: una barra cada uno, aparte de los recordatorios, con el tiempo que le queda o en rojo si falta (clic: usarlo)"
 	L.OPT_CONSUMABLES_ANYWHERE = "También fuera de banda"
 	L.CONSUMABLE_FLASK = "Frasco"
