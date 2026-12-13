@@ -3133,7 +3133,14 @@ check(dclicks[1].attrs["type1"] == "spell" and dclicks[1].attrs["spell1"] == "Re
       "a click on one: Remove Lesser Curse on that player")
 check(dboxes[1].container.enabled and not dboxes[3].container.enabled, "the game watches who's there")
 cbutton = dboxes[1].container.button
-check(not cbutton.mouse and dboxes[1].label is not None, "the game's square: no mouse (the click goes through), with the name")
+check(not cbutton.mouse and dboxes[1].styledName is not None, "the game's square: no mouse (the click goes through), with the name")
+# The game's button is forbidden once built: the name is never rewritten; someone new there, a new container
+check(dboxes[1].label is None, "the name on the game's button: kept nowhere (writing it later is forbidden)")
+old = dboxes[1].container
+dboxes[1].styledName = "Somebody Else"
+ns.UpdateDecurse()
+check(dboxes[1].container is not None and dboxes[1].container != old and not old.enabled and dboxes[1].container.enabled
+      and dboxes[1].container.unit == "party1", "another player in that place: a new container, the old one off")
 G.DEC_RAID = True
 ns.UpdateDecurse()
 check(not dc.holder.shown, "in a raid: not (a party only)")

@@ -1,3 +1,7 @@
+# 1.7.22
+
+- Fixed a Lua error from the party curse squares ("calling SetText on bad self"): the name under a square is now written only when the game builds it, and a new one is made when someone else takes that place in the party.
+
 # 1.7.21
 
 - **Curses in your party** (off by default; Rotation tab), as Decursive: five squares, you and the four with you, and one lights up while that player carries a curse, with its icon, its time and the name. A click casts Remove Lesser Curse on them. Nothing shows while there's nothing to remove. The game draws the curses itself, so it works in combat too. Party only. Moved with `/magegod unlock`.

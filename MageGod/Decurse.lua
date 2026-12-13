@@ -18,6 +18,7 @@ local DEFAULT_POINT = { "CENTER", "CENTER", 0, 160 }
 local db, holder
 local boxes = {}
 local pending -- a change asked for in a fight, done after it
+local MakeContainer
 
 local function Plain(value)
 	if ns.IsSecret(value) then return nil end
@@ -54,8 +55,36 @@ local function Style(button, box)
 	label:SetPoint("TOP", button, "BOTTOM", 0, -3)
 	ns.ThinFont(label, 12)
 	label:SetTextColor(1, 0.85, 1)
-	label:SetText(Name(box.unit))
-	box.label = label
+	-- The game's button is forbidden to addons once built: the name goes in now and is never touched
+	-- again. When someone else takes that place in the party, Update builds a new container
+	box.styledName = Name(box.unit)
+	label:SetText(box.styledName)
+end
+
+-- The game's aura container for one square, curses only. Built again (a new slot key) when the one
+-- in that place changes, since the name on the old button can't be rewritten
+local built = 0
+MakeContainer = function(box, i)
+	if box.container then
+		pcall(box.container.SetEnabled, box.container, false)
+		pcall(box.container.Hide, box.container)
+		box.container = nil
+	end
+	box.styledName = nil
+	if not (CustomAuraContainerAuraProcessingPolicy and C_UnitAuras) then return end
+	local ok, container = pcall(CreateFrame, "AuraContainer", nil, box, "CustomAuraContainerTemplate")
+	if not (ok and container) then return end
+	built = built + 1
+	container:SetAllPoints(box)
+	container:SetEnabled(false)
+	container:SetAuraProcessingPolicy(CustomAuraContainerAuraProcessingPolicy.None)
+	if pcall(container.AddAuraSlot, container, "MageGodDecurse" .. i .. "_" .. built, "HARMFUL", {
+		candidateFilters = { includeDispelTypes = { Curse = true } },
+		initializeFrame = function(button) Style(button, box) end,
+	}) then
+		container:SetUnit(box.unit)
+		box.container = container
+	end
 end
 
 local function Wanted()
@@ -69,9 +98,6 @@ local function Update()
 	if not holder then return end
 	if InCombatLockdown() then
 		pending = true
-		for _, box in ipairs(boxes) do
-			if box.label then box.label:SetText(Name(box.unit)) end
-		end
 		return
 	end
 	pending = false
@@ -79,8 +105,8 @@ local function Update()
 	local spell = ns.SpellName(SPELL)
 	for i, box in ipairs(boxes) do
 		local here = want and (ns.unlocked or box.unit == "player" or UnitExists(box.unit)) and true or false
+		if box.styledName and box.styledName ~= Name(box.unit) then MakeContainer(box, i) end
 		if box.container then pcall(box.container.SetEnabled, box.container, here) end
-		if box.label then box.label:SetText(Name(box.unit)) end
 		box.sample:SetShown(ns.unlocked and true or false)
 		local click = box.click
 		if here and spell and not ns.unlocked then
@@ -110,21 +136,7 @@ local function Build()
 		box.sample:SetAllPoints()
 		box.sample:SetColorTexture(CURSE[1], CURSE[2], CURSE[3], 0.5)
 		box.sample:Hide()
-		if CustomAuraContainerAuraProcessingPolicy and C_UnitAuras then
-			local ok, container = pcall(CreateFrame, "AuraContainer", nil, box, "CustomAuraContainerTemplate")
-			if ok and container then
-				container:SetAllPoints(box)
-				container:SetEnabled(false)
-				container:SetAuraProcessingPolicy(CustomAuraContainerAuraProcessingPolicy.None)
-				if pcall(container.AddAuraSlot, container, "MageGodDecurse" .. i, "HARMFUL", {
-					candidateFilters = { includeDispelTypes = { Curse = true } },
-					initializeFrame = function(button) Style(button, box) end,
-				}) then
-					container:SetUnit(unit)
-					box.container = container
-				end
-			end
-		end
+		MakeContainer(box, i)
 		local click = CreateFrame("Button", "MageGodDecurseClick" .. i, box, "SecureActionButtonTemplate")
 		click:SetAllPoints(box)
 		click:SetFrameLevel(box:GetFrameLevel() + 20)
