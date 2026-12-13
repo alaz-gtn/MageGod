@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
--- Curses on your party, as Decursive (asked for on 13 Dec 2026): five squares, you and the four with
+-- Curses on your party, as Decursive (asked for on 13 Dec 2026): five thin strips, you and the four with
 -- you, and one lights up while that one carries a curse, with its icon, its time and the player's
 -- name; a click removes it (Remove Lesser Curse). Nothing shows while there's nothing to remove.
 -- Forever hides the others' auras from addons in a fight, so the game draws them itself: an aura
@@ -11,7 +11,7 @@ local L = ns.L
 -- game's "nothing to remove". In a party only: a raid is forty. Off until you turn it on
 local SPELL = 475 -- Remove Lesser Curse
 local UNITS = { "player", "party1", "party2", "party3", "party4" }
-local SIZE, GAP = 34, 6
+local WIDTH, HEIGHT, GAP = 72, 14, 4 -- thin strips side by side
 local CURSE = { 0.64, 0.19, 0.79 } -- the game's colour for curses
 local DEFAULT_POINT = { "CENTER", "CENTER", 0, 160 }
 
@@ -31,30 +31,39 @@ local function Name(unit)
 	return type(name) == "string" and name or ""
 end
 
--- The button the game shows with a curse: the curse's icon in a purple frame, its time, the name
+-- The button the game shows with a curse: a thin purple strip with the curse's icon at its left
+-- and the player's name, and the time left drawn over the icon (asked for thin on 13 Dec 2026)
 local function Style(button, box)
 	button:SetAllPoints(box)
 	button:EnableMouse(false) -- the click is the secure button's, over it
 	local edge = button:CreateTexture(nil, "BACKGROUND")
-	edge:SetPoint("TOPLEFT", -2, 2)
-	edge:SetPoint("BOTTOMRIGHT", 2, -2)
+	edge:SetPoint("TOPLEFT", -1, 1)
+	edge:SetPoint("BOTTOMRIGHT", 1, -1)
 	edge:SetColorTexture(CURSE[1], CURSE[2], CURSE[3], 1)
+	local fill = button:CreateTexture(nil, "BORDER")
+	fill:SetAllPoints(button)
+	fill:SetColorTexture(CURSE[1] * 0.35, CURSE[2] * 0.35, CURSE[3] * 0.35, 0.95)
 	local icon = button:CreateTexture(nil, "ARTWORK")
-	icon:SetAllPoints(button)
+	icon:SetPoint("TOPLEFT")
+	icon:SetPoint("BOTTOMLEFT")
+	icon:SetWidth(HEIGHT)
 	icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	pcall(button.SetIcon, button, icon)
 	local ok, cooldown = pcall(CreateFrame, "Cooldown", nil, button, "CooldownFrameTemplate")
 	if ok and cooldown then
-		cooldown:SetAllPoints(button)
+		cooldown:SetAllPoints(icon)
 		pcall(cooldown.SetDrawEdge, cooldown, false)
-		pcall(cooldown.SetHideCountdownNumbers, cooldown, false)
+		pcall(cooldown.SetHideCountdownNumbers, cooldown, true) -- too small for numbers
 		pcall(cooldown.SetUseAuraDisplayTime, cooldown, true)
 		pcall(button.SetDurationCooldown, button, cooldown)
 	end
 	local label = button:CreateFontString(nil, "OVERLAY")
-	label:SetPoint("TOP", button, "BOTTOM", 0, -3)
-	ns.ThinFont(label, 12)
-	label:SetTextColor(1, 0.85, 1)
+	label:SetPoint("LEFT", icon, "RIGHT", 4, 0)
+	label:SetPoint("RIGHT", button, "RIGHT", -3, 0)
+	label:SetJustifyH("LEFT")
+	label:SetWordWrap(false)
+	ns.ThinFont(label, 11)
+	label:SetTextColor(1, 0.9, 1)
 	-- The game's button is forbidden to addons once built: the name goes in now and is never touched
 	-- again. When someone else takes that place in the party, Update builds a new container
 	box.styledName = Name(box.unit)
@@ -123,13 +132,13 @@ ns.UpdateDecurse = Update
 
 local function Build()
 	holder = CreateFrame("Frame", "MageGodDecurse", UIParent)
-	holder:SetSize(#UNITS * SIZE + (#UNITS - 1) * GAP, SIZE)
+	holder:SetSize(#UNITS * WIDTH + (#UNITS - 1) * GAP, HEIGHT)
 	holder:SetFrameStrata("MEDIUM")
 	holder:Hide()
 	for i, unit in ipairs(UNITS) do
 		local box = CreateFrame("Frame", nil, holder)
-		box:SetSize(SIZE, SIZE)
-		box:SetPoint("LEFT", holder, "LEFT", (i - 1) * (SIZE + GAP), 0)
+		box:SetSize(WIDTH, HEIGHT)
+		box:SetPoint("LEFT", holder, "LEFT", (i - 1) * (WIDTH + GAP), 0)
 		box.unit = unit
 		-- While you move it: where each square goes
 		box.sample = box:CreateTexture(nil, "BACKGROUND")

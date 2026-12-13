@@ -1,3 +1,7 @@
+# 1.7.23
+
+- The party curse squares are now thin strips: the curse icon at the left with its time, and the player's name beside it.
+
 # 1.7.22
 
 - Fixed a Lua error from the party curse squares ("calling SetText on bad self"): the name under a square is now written only when the game builds it, and a new one is made when someone else takes that place in the party.
