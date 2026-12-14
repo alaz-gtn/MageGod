@@ -1,3 +1,7 @@
+# 1.7.25
+
+- Missing buffs row: in a raid a blessing is only asked for while you carry none (with more paladins than blessings it asked all the time), and if the blessing you picked is already on you it offers one you lack.
+
 # 1.7.24
 
 - The curse strips now work in a raid too: a row for each raid group, five strips in a row, lit while that player carries a curse; a click removes it. The rows follow the raid groups as they are out of combat.
